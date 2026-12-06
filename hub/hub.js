@@ -982,11 +982,12 @@ async function renderSiteNews({ force = false } = {}) {
         i.kind === 'tutorial' ? el('span', { class: 'studio-news-tag' }, t('news.tutorial')) : null, ' ',
         el('span', { class: 'studio-muted' }, new Date(i.date).toLocaleDateString(locale(), { dateStyle: 'medium' })),
         i.summary ? el('p', {}, i.summary) : null))));
-    } else if (!n.at) kids.push(el('p', { class: 'studio-muted' }, n.offline ? t('news.offline.none') : t('news.loading')));
-    if (n.offline && n.at) kids.push(el('p', { class: 'studio-hint' }, t('news.offline', { when: whenText(n.at) })));
-    kids.push(el('h3', { class: 'studio-h3' }, t('news.notes')));
+    }
+    // Owner 2026-12-06: no answer (nothing from the site, nothing kept) = no "Latest news" part at all: no "getting…" or "no news yet" line.
+    if (n.offline && n.at && kids.length) kids.push(el('p', { class: 'studio-hint' }, t('news.offline', { when: whenText(n.at) })));
+    if (kids.length) kids.push(el('h3', { class: 'studio-h3' }, t('news.notes')));
     box.replaceChildren(...kids);
-    box.hidden = false;
+    box.hidden = !kids.length;
     newsNow = n;
     applyNewsCard();
   };
@@ -1428,7 +1429,13 @@ if (!desk || !desk.account) $('[data-account]').hidden = true;
   window.addEventListener('hashchange', show);
   show();
   // SD.2: an app window's Settings > Studio tab asks for a section here (app-settings.js posts 'settings.open' {section}); the app brings this window forward
-  channel.on('settings.open', (d, e) => { if (e && APPS.includes(e.app) && d && SECS.includes(d.section)) openSettings('studio', d.section); });
+  // FX.835 (m-1898): the window that asked is told the section is open ('settings.shown' {section}, to that window), so its Settings can say the exact steps
+  // when nothing answers instead of guessing. Any window of this origin that joined the channel may ask (a pop-up or an add-on window carries its own app word, or none).
+  channel.on('settings.open', (d, e) => {
+    if (!e || !d || !SECS.includes(d.section)) return;
+    openSettings('studio', d.section);
+    try { channel.post('settings.shown', { section: d.section }, e.from); } catch { /* the asking window closed */ }
+  });
 }
 doc.documentElement.classList.add('studio-ready');
 markStart();

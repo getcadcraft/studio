@@ -488,6 +488,7 @@ section('FX.461: the card and the apps say the real state of the local connectio
   const en = JSON.parse(fs.readFileSync(path.join(STUDIO, 'hub/lang/en.json'), 'utf8'));
   ok(/channel\.post\('control\.server', data/.test(hubSrc) && /function tellServer\(st, failed, to\)/.test(hubSrc), 'the hub tells the app windows whether the server runs (control.server)');
   ok(/channel\.on\('control\.status', \(data, env\) => setTimeout\(\(\) => syncAssist\(env && env\.from\)/.test(hubSrc), 'a window that reports is told at once (its own message, not only a change)');
+  ok(/channel\.on\('settings\.open', \(d, e\) => \{/.test(hubSrc) && /channel\.post\('settings\.shown', \{ section: d\.section \}, e\.from\)/.test(hubSrc) && !/APPS\.includes\(e\.app\) && d && SECS/.test(hubSrc), 'FX.835: settings.open is answered with settings.shown to the window that asked, from any window of the suite (a pop-out too)');
   ok(/const failed = on\.length > 0 && !\(st\.running && st\.token\)/.test(hubSrc), 'a window asks for the server and it is not running: the card says the start failed, not "no window"');
   ok(/cadcraft\.assistants\.' \+ a\.slug/.test(hubSrc) && /t\('assist\.off\.saved', \{ apps:/.test(hubSrc), 'stopped with a saved switch on: the card names the apps ("starts again when you open …")');
   ok(['assist.off.saved', 'assist.off.failed'].every((k) => typeof en[k] === 'string') && /\{apps\}/.test(en['assist.off.saved']), 'the two new card lines are in en.json');
