@@ -323,7 +323,7 @@ section('Language file');
   // Studio Live's words (hub/live/*.js, window.live.* and live.join.*) are checked by test-live.mjs.
   const liveKey = (k) => k.startsWith('window.live.') || k.startsWith('live.join.');
   const used = new Set([...src.matchAll(/\b(?:[tT]|word)\('([a-z0-9.]+)'[,)]/g), ...src.matchAll(/\? '([a-z0-9]+\.[a-z0-9.]+)' : '([a-z0-9.]+)'/g), ...src.matchAll(/data-t(?:-title|-label)?="([a-z0-9.]+)"/g)].flatMap((m) => m.slice(1).filter(Boolean)));
-  for (const k of ['open', 'start', 'recent', 'windows', 'live', 'account', 'assistants', 'offline', 'updates']) { used.add(`help.${k}.title`); used.add(`help.${k}.body`); }
+  for (const k of ['open', 'start', 'recent', 'windows', 'live', 'account', 'assistants', 'headless', 'offline', 'updates']) { used.add(`help.${k}.title`); used.add(`help.${k}.body`); }
   for (const k of U.KEYS) used.add(k);   // updates.js answers with these (the hub words them)
   for (const k of Object.keys(en)) if (/^(askkey\.provider|activity\.kind|activity\.export)\./.test(k)) used.add(k);   // words built from a name in ask-key-card.js / activity-card.js
   for (const k of Object.keys(en)) if (/^(hosted\.state|hosted\.level|window\.machines\.device)\./.test(k)) used.add(k);   // words built from a name in hosted.js / machines-ui.js
@@ -451,6 +451,37 @@ section('Connect your AI runs `claude mcp list` once, not on every window focus 
   ok(/creation_flags\(CREATE_NO_WINDOW\)/.test(rs) && /pub async fn cc_connect_run/.test(rs) && /RUN_WAIT/.test(rs), 'connect.rs: no console window, off the main thread, bounded');
 }
 
+section('GH.20: OpenCode is a Connect your AI target');
+{
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-connectai-oc-'));
+  fs.copyFileSync(path.join(STUDIO, 'hub/connect-ai.js'), path.join(dir, 'connect-ai.js'));
+  fs.copyFileSync(path.join(STUDIO, '../getcadcraft.com/tools/mcp/clients.mjs'), path.join(dir, 'clients.mjs'));
+  const { mountConnectAi } = await import(path.join(dir, 'connect-ai.js'));
+  const files = { '/h/.config/opencode': true, '/h/.config/opencode/opencode.jsonc': '{\n  // mine\n  "theme": "x",\n}\n' };
+  const runs = [], said = [], writes = [];
+  const desk = { connect: {
+    env: async () => ({ platform: 'linux', os: 'linux', home: '/h', appdata: '/h/a', xdgConfig: '/h/.config' }),
+    exists: async (p) => p in files, read: async (p) => files[p], write: async (p, t) => { writes.push(p); files[p] = t; }, rename: async (a, b) => { files[b] = files[a]; delete files[a]; }, mkdirp: async () => {},
+    which: async (c) => (c === 'opencode' ? '/usr/bin/opencode' : null),
+    run: async (c, a) => { runs.push(c + ' ' + a.join(' ')); return { code: 0, out: '' }; },
+  }, control: { server: async () => ({}) } };
+  const node = () => ({ hidden: false, replaceChildren() {}, querySelector: () => node() });
+  const buttons = [], pres = [];
+  const el = (tag, props = {}, ...kids) => { if (props && props.onclick) buttons.push(props); if (tag === 'pre') pres.push(kids.join('')); return { tag, props, kids }; };
+  const ca = mountConnectAi({ box: node(), desk, relay: null, t: (k, v) => k + (v && v.why ? ' ' + v.why : ''), el, say: (m, kind) => said.push([m, kind]) });
+  await ca.render();
+  ok(runs.length === 0, 'OpenCode is detected without running anything (no slow command on a render)', runs);
+  const conn = buttons.find((b) => b['data-connectai-connect'] === 'opencode');
+  ok(!!conn, 'OpenCode shows with a Connect button');
+  ok(pres.some((t) => t.includes('"mcp"') && t.includes('"type": "local"') && t.includes('@getcadcraft/mcp') && !t.includes('mcpServers') && /"command": \[/.test(t)), 'its copy-by-hand text is the OpenCode shape');
+  if (conn) { await conn.onclick(); await new Promise((r) => setTimeout(r, 30)); }
+  ok(said.some(([m, k]) => k === 'error' && /comments/.test(m)) && writes.length === 0, 'a settings file with comments is refused politely and nothing is written', said);
+  fs.rmSync(dir, { recursive: true, force: true });
+  const rs = fs.readFileSync(path.join(STUDIO, '../desktop-shell/src-tauri/src/connect.rs'), 'utf8');
+  ok(/"opencode", "\{xdgConfig\}\/opencode"/.test(rs) && /"opencode", "opencode\.jsonc"/.test(rs) && /PROGRAMS: &\[&str\] = &\[[^\]]*"opencode"/.test(rs), 'connect.rs allows OpenCode\'s folder, both file names and the program');
+}
+
 section('FX.461: the card and the apps say the real state of the local connection');
 {
   const hubSrc = fs.readFileSync(path.join(STUDIO, 'hub/hub.js'), 'utf8');
@@ -498,6 +529,40 @@ section('partcraft#3: a second --app=<slug> start brings up the open window, nev
     const d = await run([]);
     ok((await d.fn('nope')) === null && d.calls.open.length === 0, 'an unknown slug opens nothing');
   }
+}
+
+section('Studio with no display (headless.js; AGENTS-SPEC § 9f)');
+{
+  const Hl = await import(path.join(STUDIO, 'hub/headless.js'));
+  const win = (h) => ({ __ccShellFlags: { headless: h } });
+  ok(Hl.readFlags({}) === null && Hl.readFlags(win(null)) === null && Hl.readFlags(null) === null && Hl.readFlags(win(undefined)) === null, 'a normal start: no flags, nothing changes');
+  const f = Hl.readFlags(win({ allow: ['edit', 'bogus', 'edit'], apps: ['partcraft', 'nope', 'cadcraft'], roots: ['/data', 'relative', '/a\u0000b', '/data'], open: ['partcraft', 'nope'] }), ['cadcraft', 'partcraft']);
+  ok(f && f.allow.join() === 'read,edit' && f.apps.join() === 'partcraft,cadcraft' && f.roots.join() === '/data' && f.open.join() === 'partcraft', 'flags are checked again: read always on, unknown groups, apps, relative and control-character roots dropped, no repeats', f);
+  ok(Object.isFrozen(f) && Object.isFrozen(f.allow) && Object.isFrozen(f.roots), 'the flags are frozen');
+  ok(Hl.readFlags(win({ allow: ['read'], apps: ['partcraft'], roots: [], open: [] })).allow.join() === 'read', 'allow = read stays read');
+  const on = Hl.ruleFor(f, 'partcraft'), off = Hl.ruleFor(f, 'detailcraft');
+  ok(on.enabled === true && on.groups.join() === 'read,edit' && on.folders.join() === '/data', 'a listed app: enabled, the groups from allow, the roots as folders', on);
+  ok(off.enabled === false && off.groups.join() === 'read' && off.folders.length === 0, 'an app not listed: off, no folders', off);
+  const store = new Map();
+  const st = { setItem: (k, v) => store.set(k, v), getItem: (k) => store.get(k) ?? null };
+  const out = Hl.writeRules(st, f, ['cadcraft', 'partcraft', 'detailcraft']);
+  ok(store.size === 3 && JSON.parse(store.get('cadcraft.assistants.partcraft')).enabled === true && JSON.parse(store.get('cadcraft.assistants.detailcraft')).enabled === false && out.cadcraft.enabled, 'writeRules: one cadcraft.assistants.<slug> entry per app, in the form host.js keeps');
+  ok(Hl.writeRules({ setItem() { throw new Error('private mode'); } }, f, ['partcraft']).partcraft.enabled, 'private mode: a refused write does not stop the start');
+  // host.js reads the same entry back (assistantPrefs): the written rule must be one it accepts
+  if (SITE) {
+    const H = await import(path.join(SITE, 'public_html/assets/js/host.js'));
+    const host = { app: 'partcraft', win: { localStorage: st } };
+    const p = H.assistantPrefs(host);
+    ok(p.enabled === true && p.groups.join() === 'read,edit' && p.folders.join() === '/data', 'host.js assistantPrefs reads the hub\'s rule back unchanged', p);
+    ok(H.headlessOf(win(null)) === null && H.headlessOf({}) === null && H.headlessOf(win({ allow: ['read'] })).allow[0] === 'read', 'host.js headlessOf: null on a normal page, the flags on a headless one');
+  }
+  let relay = { windows: () => [] };
+  const late = setTimeout(() => { relay = { windows: () => [{ app: 'partcraft', enabled: true }] }; }, 30);
+  ok((await Hl.untilTaking({ windows: () => relay.windows() }, 'partcraft', 1000, (n) => new Promise((r) => setTimeout(r, n)))) === true, 'untilTaking: returns once the window takes assistants');
+  clearTimeout(late);
+  ok((await Hl.untilTaking({ windows: () => [] }, 'partcraft', 60, (n) => new Promise((r) => setTimeout(r, n)))) === false, 'untilTaking: false when it never does');
+  ok(JSON.parse(fs.readFileSync(path.join(STUDIO, 'hub/lang/en.json'), 'utf8'))['help.headless.title'] === 'Run Studio on a server with no display' && /cadcraft-studio --headless/.test(JSON.parse(fs.readFileSync(path.join(STUDIO, 'hub/lang/en.json'), 'utf8'))['help.headless.body']), 'the help topic is in the language file');
+  ok(/'headless.js'/.test(fs.readFileSync(path.join(STUDIO, 'pack/suite.mjs'), 'utf8')), 'the packer copies headless.js with the hub');
 }
 
 done();

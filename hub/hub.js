@@ -38,6 +38,7 @@ import { mountPacks } from './packs.mjs';
 import { createActivityLog } from './ai-activity.js';
 import { mountActivity } from './activity-card.js';
 import { PACKS } from '../assets/js/skill-packs.js';
+import { readFlags, writeRules, untilTaking } from './headless.js';   // no display: the shell's --headless flags (AGENTS-SPEC § 9f)
 
 const doc = document;
 const suite = JSON.parse(doc.getElementById('studio-suite').textContent);
@@ -45,6 +46,9 @@ const desk = window.cadcraftDesktop && Number(window.cadcraftDesktop.version) >=
 // Studio on a tablet (TB.4): one window, apps as views; set from the shell's info() at start.
 let tablet = false;
 const APPS = suite.apps.map((a) => a.slug);
+// `cadcraft-studio --headless`: the shell hands over { allow, apps, roots, open } (null on a normal start). Nobody is at the screen: the hub writes each app's
+// Settings › Assistants rule itself, keeps the server on, opens the apps asked for and shows nothing that waits for a person.
+const headless = readFlags(window, suite.apps.map((a) => a.slug));
 const appBy = Object.fromEntries(suite.apps.map((a) => [a.slug, a]));
 const LS = { news: 'cadcraft.studio.news.on', always: 'cadcraft.studio.always', lang: 'cadcraft.studio.lang', filter: 'cadcraft.studio.filter', ws: 'cadcraft.studio.workspace', tab: 'cadcraft.studio.tab' };
 const ls = {
@@ -436,12 +440,18 @@ const GROUP_WORD = { read: () => t('assist.group.read'), edit: () => t('assist.g
 
 function wireAssistants() {
   if (!desk || !desk.control || typeof desk.control.onRequest !== 'function') return;
-  relay = createControlRelay({ channel, activityLog, packs: PACKS, onDisconnect: (sid) => { assistSessions.delete(sid); desk.control.dropSession(sid).catch(() => {}); },
+  if (headless) writeRules(localStorage, headless, APPS);   // before any app window starts: it reads its rule when it opens
+  relay = createControlRelay({ channel, activityLog, packs: PACKS, headless,
+    // headless: the assistant opens the apps itself (studio_apps_open); a normal run has no such tool (the person clicks the tile)
+    openApp: headless ? openAppForAssistant : null,
+    onDisconnect: (sid) => { assistSessions.delete(sid); desk.control.dropSession(sid).catch(() => {}); },
     // skill packs, prompt starters and the firm's standards (AC.14): read from the kept file on every call, so an edit applies at once
     mount: (d, o) => mountPacks(d, { packs: PACKS, enabled: o.enabled, standards: { get: () => standardsKept.get(), text: standardsText }, more: o.more }) });   // AC.21: o.more = cadcraft://capabilities
-  desk.control.onRequest((message, session, reply) => {
+  desk.control.onRequest((message, session, reply, progress) => {
     if (session && session.id) assistSessions.add(session.id);
-    relay.handle(message, session || {}).then(reply, () => reply(message && message.id !== undefined
+    const s = session || {};
+    if (typeof progress === 'function') s.progress = progress;   // AC.24: the call's progress notes go back to Studio's server (a shell before 0.13 has none)
+    relay.handle(message, s).then(reply, () => reply(message && message.id !== undefined
       ? { jsonrpc: '2.0', id: message.id, error: { code: -32603, message: 'Studio could not pass this on.' } } : null));
   });
   const later = () => setTimeout(syncAssist, 0);   // after the relay has read the same message
@@ -453,7 +463,7 @@ function wireAssistants() {
 /** Start the server while some window takes assistants, stop it when none does; then redraw the card. */
 function syncAssist(to) {
   assistQueue = assistQueue.then(async () => {
-    const want = relay.windows().some((w) => w.enabled);
+    const want = headless ? headless.apps.length > 0 : relay.windows().some((w) => w.enabled);   // headless: on from the start, with no window open
     let st = {};
     try { st = await desk.control.server(); } catch { st = {}; }
     try {
@@ -463,6 +473,16 @@ function syncAssist(to) {
     await renderAssist(to);
   });
   return assistQueue;
+}
+
+/** headless: studio_apps_open. An app that was not started (--apps) is refused in words; an open window is brought forward, not doubled;
+ *  the call returns when the window takes assistants, so the next tool call finds it. */
+async function openAppForAssistant(slug) {
+  if (!appBy[slug]) throw new Error('There is no app called ' + slug + '.');
+  if (!headless.apps.includes(slug)) throw new Error(appName(slug) + ' is not on in this Studio. It was started with --apps=' + headless.apps.join(',') + '; start it again with --apps including ' + slug + ' (or --apps=all).');
+  await launchApp(slug);
+  if (!(await untilTaking(relay, slug))) throw new Error(appName(slug) + ' opened but did not answer within 20 seconds.');
+  return { id: slug };
 }
 
 /** Apps whose own Settings › Assistants switch is saved on (FX.461). The hub and the app windows share one origin, so the saved switch
@@ -926,6 +946,7 @@ let newsNow = { items: [], latest: null };
 function applyNewsCard() {
   const card = $('[data-news-card]');
   if (!card) return;
+  if (headless) { card.hidden = true; return; }   // headless: no what's-new card, nothing to dismiss
   const away = dismissal.hidden(newsOn() ? newsNow : { items: [], latest: null }, newsBuild());
   card.hidden = away;
   const back = $('[data-news-show]');
@@ -943,6 +964,7 @@ function wireNewsDismiss() {
 async function renderSiteNews({ force = false } = {}) {
   const box = $('[data-site-news]');
   if (!box) return;
+  if (headless) { box.hidden = true; return; }   // headless: nothing is asked of the site
   if (!newsOn()) { box.hidden = true; box.replaceChildren(); newsNow = { items: [], latest: null }; applyNewsCard(); return; }
   if (studioVersion === null) {
     studioVersion = suite.build || '';
@@ -981,6 +1003,7 @@ async function renderNews() {
     el('p', {}, a.notes ? a.notes : t('news.none')))));
   const box = $('[data-updates]');
   if (!desk) { box.replaceChildren(el('p', {}, t('updates.browser'))); return; }
+  if (headless) { box.replaceChildren(el('p', {}, t('updates.headless'))); return; }   // headless: no update check, no update prompt
   let info = {};
   try { info = await desk.info(); } catch { info = {}; }
   let st = null;
@@ -1320,9 +1343,9 @@ function wireHelp() {
   $('[data-open-help]').addEventListener('click', () => dlg.showModal());
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
   doc.addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); dlg.open ? dlg.close() : dlg.showModal(); } });
-  const topics = ['start', 'open', 'recent', 'windows', 'live', 'account', 'assistants', 'offline', 'updates'];
-  dlg.querySelector('[data-help-body]').replaceChildren(...topics.filter((k) => k !== 'account' || desk).map((k) => el('section', { class: 'studio-help-topic' },
-    el('h3', {}, t('help.' + k + '.title')), el('p', {}, t('help.' + k + '.body')))));
+  const topics = ['start', 'open', 'recent', 'windows', 'live', 'account', 'assistants', 'headless', 'offline', 'updates'];
+  dlg.querySelector('[data-help-body]').replaceChildren(...topics.filter((k) => (k !== 'account' && k !== 'headless') || desk).map((k) => el('section', { class: 'studio-help-topic' },
+    el('h3', {}, t('help.' + k + '.title')), ...t('help.' + k + '.body').split('\n\n').map((para) => el('p', {}, para)))));   // a topic may have several paragraphs (a blank line between)
 }
 
 // Words that are in the page as data-t attributes (static markup in index.html).
@@ -1387,7 +1410,7 @@ setInterval(() => renderSiteNews(), 3600000);   // the feed itself asks the site
 refreshWindows();
 if (desk && desk.windows && typeof desk.windows.onChange === 'function') desk.windows.onChange(() => refreshWindows());
 wireLaunch();
-startCloud();
+if (!headless) startCloud();   // headless: no account, no sign-in prompt
 const join = wireJoin({ doc, win: window, desk, onAccountChange, t, say, openApp, askApp, appBy, apps: APPS });
 if (!desk || !desk.account) $('[data-account]').hidden = true;
 // SD.2: the account, AI, machines and firm standards live in Settings › Studio. A section this computer cannot use is not listed
@@ -1409,6 +1432,7 @@ if (!desk || !desk.account) $('[data-account]').hidden = true;
 }
 doc.documentElement.classList.add('studio-ready');
 markStart();
+if (headless) for (const slug of headless.open) launchApp(slug).catch(() => {});   // --open: these apps' windows at the start
 
 // For tests and add-ons: what the hub decided, never the person's files.
-window.cadcraftStudioHub = Object.freeze({ suite, route: (name) => route(name, { apps: APPS, always: always() }), channel, openApp, refreshWindows, undoAcross, journal, renderRecent, refreshAccount, queue: () => queue, join: (text) => join && join.go(text) });
+window.cadcraftStudioHub = Object.freeze({ suite, headless, route: (name) => route(name, { apps: APPS, always: always() }), channel, openApp, refreshWindows, undoAcross, journal, renderRecent, refreshAccount, queue: () => queue, join: (text) => join && join.go(text) });

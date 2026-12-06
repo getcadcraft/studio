@@ -75,12 +75,12 @@ export function serve(dir, prefix = '/deep/tools/studio/', { overlay = null } = 
   })));
 }
 
-export async function chromium() {
+export async function chromium(extraArgs = []) {
   const { chromium: c } = await import('playwright-core');
   const cacheDir = path.join(os.homedir(), '.cache/ms-playwright');
   const cbuild = fs.readdirSync(cacheDir).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => parseInt(b.split('-')[1]) - parseInt(a.split('-')[1]))[0];
   const exe = ['chrome-linux64/chrome', 'chrome-linux/chrome'].map((s) => path.join(cacheDir, cbuild, s)).find((p) => fs.existsSync(p));
-  return c.launch({ executablePath: exe, args: ['--no-sandbox'] });
+  return c.launch({ executablePath: exe, args: ['--no-sandbox', ...extraArgs] });
 }
 
 let pass = 0, fail = 0;

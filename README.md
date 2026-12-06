@@ -34,6 +34,8 @@ studio/
     test-hub.mjs        the DOM-free modules and the language file, no browser     node test/test-hub.mjs
     test-drag.mjs, test-machines.mjs, test-assistant-scope.mjs, test-undo-journal.mjs, test-live.mjs   the 0.8 round-2 modules, no browser
     browser.mjs         the packed suite in Chromium (Playwright)                   node test/browser.mjs
+    headless-chain.mjs  `--headless`: SDK client, local server, hub, lab app windows   node test/headless-chain.mjs [--app part|detail|cad|markup|readonly]
+    progress-relay.mjs  AC.24: a window's progress through the hub to the shell; the npm bridge reading a streamed answer   node test/progress-relay.mjs
     desktop.mjs         Studio inside the real desktop shell (WebKitGTK)            dbus-run-session -- xvfb-run -a node test/desktop.mjs
     lib.mjs             what the tests share
 ```
