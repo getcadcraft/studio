@@ -54,6 +54,7 @@
   <div class="studio-col-main">
     <section class="studio-sec" aria-labelledby="studio-apps-h">
       <h2 id="studio-apps-h" class="studio-h" data-t="apps.title"></h2>
+      <p class="studio-hint studio-addons-line" data-addons-line hidden><span data-addons-line-text></span> <button type="button" class="studio-btn studio-btn-sm" data-addons-line-btn></button></p>
       <ul class="studio-tiles" data-tiles></ul>
     </section>
     <section class="studio-sec" aria-labelledby="studio-recent-h" data-recent>
@@ -138,6 +139,18 @@
   <div class="studio-btnrow"><button type="button" class="studio-btn studio-btn-line" data-ask-cancel data-t="dialog.cancel"></button></div>
 </dialog>
 
+<dialog class="studio-dialog" data-addons aria-labelledby="studio-addons-h">
+  <h2 id="studio-addons-h" class="studio-h" data-t="addons.title"></h2>
+  <p data-addons-lede></p>
+  <p class="studio-hint" data-addons-size></p>
+  <div class="studio-meter studio-addons-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-t-label="addons.bar" data-addons-bar><span style="width:0%"></span></div>
+  <p class="studio-addons-now" data-addons-now aria-live="off"></p>
+  <p class="studio-addons-state" data-addons-state role="status" aria-live="polite"></p>
+  <div class="studio-btnrow"><button type="button" class="studio-btn studio-btn-line" data-addons-cancel data-t="addons.cancel"></button>
+    <button type="button" class="studio-btn studio-btn-line" data-addons-retry data-t="addons.retry" hidden></button>
+    <button type="button" class="studio-btn studio-btn-plot" data-addons-close data-t="addons.close" hidden></button></div>
+</dialog>
+
 <dialog class="studio-dialog" data-confirm aria-labelledby="studio-confirm-h">
   <h2 id="studio-confirm-h" class="studio-h" data-confirm-title></h2>
   <p data-confirm-body></p>
@@ -146,39 +159,68 @@
 </dialog>
 
 <dialog class="studio-dialog studio-dialog-set" data-settings aria-labelledby="studio-set-h">
-  <div class="studio-dialog-head"><h2 id="studio-set-h" class="studio-h" data-t="settings.title"></h2><button type="button" class="studio-x" data-close data-t-label="dialog.close"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="studio-dlg">
+  <div class="studio-dialog-head"><h2 id="studio-set-h" class="studio-h" data-t="settings.heading"></h2><button type="button" class="studio-x" data-close data-t-label="dialog.close"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="studio-tabrow">
   <div class="studio-tabs" role="tablist" data-set-tabs aria-label="Settings">
     <button type="button" role="tab" id="studio-tab-global" aria-controls="studio-pane-global" aria-selected="true" data-set-tab="global" data-t="settings.tab.global"></button>
     <button type="button" role="tab" id="studio-tab-studio" aria-controls="studio-pane-studio" aria-selected="false" tabindex="-1" data-set-tab="studio" data-t="settings.tab.studio"></button>
   </div>
+  <p class="studio-set-ver"><b data-t="settings.version"></b> <span data-set-version></span></p>
+  </div>
   <section class="studio-pane" id="studio-pane-global" role="tabpanel" aria-labelledby="studio-tab-global" data-set-pane="global">
+  <div class="studio-set-split">
+  <nav class="studio-set-nav" data-set-gnav data-t-label="settings.sections">
+    <p class="studio-set-eyebrow" data-t="settings.group.appearance"></p>
+    <button type="button" class="studio-set-navbtn" data-set-gsec="theme" aria-current="true" data-t="settings.theme"></button>
+    <button type="button" class="studio-set-navbtn" data-set-gsec="size" data-t="settings.ui"></button>
+    <button type="button" class="studio-set-navbtn" data-set-gsec="layout" data-t="settings.layout"></button>
+    <p class="studio-set-eyebrow" data-t="settings.group.language"></p>
+    <button type="button" class="studio-set-navbtn" data-set-gsec="lang" data-t="settings.lang"></button>
+    <p class="studio-set-eyebrow" data-t="settings.group.input"></p>
+    <button type="button" class="studio-set-navbtn" data-set-gsec="input" data-t="settings.input"></button>
+  </nav>
+  <div class="studio-set-secs">
+  <div class="studio-set-sec" data-set-gpane="theme">
   <fieldset class="studio-fieldset">
     <legend data-t="settings.theme"></legend>
-    <label class="studio-check"><input type="radio" name="space" value="paper"> <span data-t="settings.theme.paper"></span></label>
-    <label class="studio-check"><input type="radio" name="space" value="model"> <span data-t="settings.theme.model"></span></label>
-    <label class="studio-check"><input type="radio" name="space" value="system"> <span data-t="settings.theme.system"></span></label>
+    <div class="studio-seg">
+      <label><input type="radio" name="space" value="paper"> <i class="bi bi-sun" aria-hidden="true"></i> <span data-t="settings.theme.paper"></span></label>
+      <label><input type="radio" name="space" value="model"> <i class="bi bi-moon" aria-hidden="true"></i> <span data-t="settings.theme.model"></span></label>
+      <label><input type="radio" name="space" value="system"> <i class="bi bi-circle-half" aria-hidden="true"></i> <span data-t="settings.theme.system"></span></label>
+    </div>
     <p class="studio-hint" data-t="settings.theme.hint"></p>
   </fieldset>
-  <fieldset class="studio-fieldset">
-    <legend data-t="settings.lang"></legend>
-    <select class="select-cc studio-select" data-set-lang data-t-label="settings.lang"></select>
-    <p class="studio-hint" data-t="settings.lang.hint"></p>
-  </fieldset>
-  <fieldset class="studio-fieldset" data-set-input-set>
-    <legend data-t="settings.input"></legend>
-    <select class="select-cc studio-select" data-set-input data-t-label="settings.input"></select>
-    <p class="studio-hint" data-t="settings.input.hint"></p>
-  </fieldset>
+  </div>
+  <div class="studio-set-sec" data-set-gpane="size" hidden>
   <fieldset class="studio-fieldset" data-set-ui-set>
     <legend data-t="settings.ui"></legend>
     <select class="select-cc studio-select" data-set-ui data-t-label="settings.ui"></select>
     <p class="studio-hint" data-t="settings.ui.hint"></p>
   </fieldset>
+  </div>
+  <div class="studio-set-sec" data-set-gpane="layout" hidden>
   <fieldset class="studio-fieldset" data-set-layout-set>
     <legend data-t="settings.layout"></legend>
     <button type="button" class="studio-btn studio-btn-line studio-btn-sm" data-set-layout-reset data-t="settings.layout.reset"></button>
     <p class="studio-hint" data-t="settings.layout.hint"></p>
   </fieldset>
+  </div>
+  <div class="studio-set-sec" data-set-gpane="lang" hidden>
+  <fieldset class="studio-fieldset">
+    <legend data-t="settings.lang"></legend>
+    <select class="select-cc studio-select" data-set-lang data-t-label="settings.lang"></select>
+  </fieldset>
+  </div>
+  <div class="studio-set-sec" data-set-gpane="input" hidden>
+  <fieldset class="studio-fieldset" data-set-input-set>
+    <legend data-t="settings.input"></legend>
+    <select class="select-cc studio-select" data-set-input data-t-label="settings.input"></select>
+    <p class="studio-hint" data-t="settings.input.hint"></p>
+  </fieldset>
+  </div>
+  </div>
+  </div>
   </section>
   <section class="studio-pane" id="studio-pane-studio" role="tabpanel" aria-labelledby="studio-tab-studio" data-set-pane="studio" hidden>
   <!-- SD.2 (owner 2026-11-24): Studio's own settings in one place, with a list on the left as the apps' Settings have: General, then the
@@ -186,11 +228,11 @@
        cannot use. The old addresses #/ai, #/machines, #/standards (and #/account) open the dialog on that section. -->
   <div class="studio-set-split">
   <nav class="studio-set-nav" data-set-nav data-t-label="settings.sections">
-    <button type="button" class="studio-set-navbtn" data-set-sec="general" aria-current="true"><i class="bi bi-sliders" aria-hidden="true"></i> <span data-t="settings.sec.general"></span></button>
-    <button type="button" class="studio-set-navbtn" data-set-sec="account"><i class="bi bi-person-circle" aria-hidden="true"></i> <span data-t="account.title"></span></button>
-    <button type="button" class="studio-set-navbtn" data-set-sec="ai"><i class="bi bi-stars" aria-hidden="true"></i> <span data-t="feature.ai.title"></span></button>
-    <button type="button" class="studio-set-navbtn" data-set-sec="machines"><i class="bi bi-printer" aria-hidden="true"></i> <span data-t="window.machines.title"></span></button>
-    <button type="button" class="studio-set-navbtn" data-set-sec="standards"><i class="bi bi-journal-check" aria-hidden="true"></i> <span data-t="standards.title"></span></button>
+    <button type="button" class="studio-set-navbtn" data-set-sec="general" aria-current="true"><span data-t="settings.sec.general"></span></button>
+    <button type="button" class="studio-set-navbtn" data-set-sec="account"><span data-t="account.title"></span></button>
+    <button type="button" class="studio-set-navbtn" data-set-sec="ai"><span data-t="feature.ai.title"></span></button>
+    <button type="button" class="studio-set-navbtn" data-set-sec="machines"><span data-t="window.machines.title"></span></button>
+    <button type="button" class="studio-set-navbtn" data-set-sec="standards"><span data-t="standards.title"></span></button>
   </nav>
   <div class="studio-set-secs">
   <div class="studio-set-sec" data-set-secpane="account" hidden>
@@ -272,6 +314,11 @@
   </div>
   </div>
   </section>
+  <div class="studio-dlg-foot">
+    <button type="button" class="studio-btn studio-btn-line" data-set-reset data-t="settings.reset"></button>
+    <button type="button" class="studio-btn studio-btn-plot" data-set-done data-t="settings.done"></button>
+  </div>
+  </div>
 </dialog>
 
 <dialog class="studio-dialog studio-dialog-wide" data-help aria-labelledby="studio-help-h">

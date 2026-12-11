@@ -26,7 +26,7 @@ import { createHost, recentStore, createControlRelay } from './host.js';
 import { wireJoin } from './live/hub-join.js';
 import { LIFETIMES, LINK_LIFETIME_KEY, linkLifetime, setLinkLifetime } from './live/view.js';
 import { newsFeed, newsDismissal, newer } from './news.js';
-import { engineLabel, updateOutcome, updatesView } from './updates.js';
+import { engineLabel, updateOutcome, updatesView, progressView } from './updates.js';
 import { avatarStore } from './avatar.js';
 import { mountConnectAi } from './connect-ai.js';
 import { mountHosted } from './hosted.js';
@@ -39,6 +39,7 @@ import { createActivityLog } from './ai-activity.js';
 import { mountActivity } from './activity-card.js';
 import { PACKS } from '../assets/js/skill-packs.js';
 import { readFlags, writeRules, untilTaking } from './headless.js';   // no display: the shell's --headless flags (AGENTS-SPEC § 9f)
+import { createStudioAddons, sizeText } from './addons-studio.js';   // 0.14 SZ.5: Studio downloads the add-ons on the account's list
 
 const doc = document;
 const suite = JSON.parse(doc.getElementById('studio-suite').textContent);
@@ -50,6 +51,8 @@ const APPS = suite.apps.map((a) => a.slug);
 // Settings › Assistants rule itself, keeps the server on, opens the apps asked for and shows nothing that waits for a person.
 const headless = readFlags(window, suite.apps.map((a) => a.slug));
 const appBy = Object.fromEntries(suite.apps.map((a) => [a.slug, a]));
+// 0.14 SZ.5: the account's add-ons (hub/addons-studio.js). The modal and the calm "sign in" line are the hub's own markup (index.html data-addons*).
+let studioAddons = null;
 const LS = { news: 'cadcraft.studio.news.on', always: 'cadcraft.studio.always', lang: 'cadcraft.studio.lang', filter: 'cadcraft.studio.filter', ws: 'cadcraft.studio.workspace', tab: 'cadcraft.studio.tab' };
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -134,16 +137,31 @@ const channel = openChannel({ app: 'studio', id: windowId('studio', { desktopId:
 window.name = 'cadcraft-studio';   // app windows find the hub's tab by this name (window.js)
 const openWindows = new Map();     // id → {id, app, title}
 
+const shellWindows = new Set();    // FX.898: ids the shell has listed; one that leaves the list is closed
+
 async function refreshWindows() {
-  let list = [];
+  let list = [], fromShell = false;
   if (desk && desk.windows && typeof desk.windows.list === 'function') {
-    try { list = (await desk.windows.list()).filter((w) => w.app && w.app !== 'studio' && w.id !== 'main'); } catch { list = []; }
+    try { list = (await desk.windows.list()).filter((w) => w.app && w.app !== 'studio' && w.id !== 'main'); fromShell = true; } catch { list = []; }
   } else {
     list = (await channel.peers()).filter((w) => APPS.includes(w.app));
   }
   openWindows.clear();
   for (const w of list) openWindows.set(w.id, w);
   renderWindows();
+  if (fromShell) {
+    const now = new Set(list.map((w) => w.id));
+    for (const id of shellWindows) if (!now.has(id)) windowGone(id);
+    for (const id of now) shellWindows.add(id);
+  }
+}
+
+/** FX.898: a window's page says `bye` on the channel when it closes, but a web view that crashes or is torn down without running pagehide cannot.
+ *  The assistants' relay would keep that window and ask it for its tools. The shell knows which windows are gone, so it is the one believed. */
+function windowGone(id) {
+  shellWindows.delete(id);
+  if (openWindows.delete(id)) renderWindows();
+  if (relay && relay.drop(id)) syncAssist();
 }
 channel.on('hello', (d, e) => { if (APPS.includes(e.app)) { openWindows.set(e.from, { id: e.from, app: e.app, title: (d && d.title) || '' }); renderWindows(); } });
 channel.on('bye', (d, e) => { if (openWindows.delete(e.from)) renderWindows(); });
@@ -692,6 +710,58 @@ function cloudMessage(e) {
   return t('cloud.err.other', { code });
 }
 
+// ------------------------------------------------------------------ the account's add-ons: the modal and the line (0.14 SZ.5)
+
+/** The hub's side of hub/addons-studio.js: one dialog (a sentence, "12 add-ons, 38 MB", a bar by bytes, the add-on being downloaded named one after another like
+ *  "Starting up…" names what is loading) and one calm line on the home screen. Words in lang/en.json `addons.*`. */
+function addonsUi() {
+  const dlg = $('[data-addons]');
+  const line = $('[data-addons-line]');
+  if (!dlg || !line) return {};
+  const q = (s) => dlg.querySelector(s);
+  const bar = q('[data-addons-bar]'), fill = bar.querySelector('span');
+  let closeTimer = 0;
+  const set = (pct) => { fill.style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(Math.round(pct))); };
+  const open = () => { clearTimeout(closeTimer); if (!dlg.open) dlg.showModal(); };
+  const close = () => { clearTimeout(closeTimer); if (dlg.open) dlg.close(); };
+  const buttons = (cancel, retry, done) => { q('[data-addons-cancel]').hidden = !cancel; q('[data-addons-retry]').hidden = !retry; q('[data-addons-close]').hidden = !done; };
+  q('[data-addons-cancel]').onclick = () => studioAddons && studioAddons.cancel();
+  q('[data-addons-retry]').onclick = () => { if (studioAddons) studioAddons.retry(); };
+  q('[data-addons-close]').onclick = close;
+  line.querySelector('[data-addons-line-btn]').onclick = () => { if (line.dataset.mode === 'signin') desk.account.open(); else if (studioAddons) studioAddons.retry(); };
+  const lineFor = (mode) => {
+    line.dataset.mode = mode || '';
+    line.hidden = !mode;
+    if (!mode) return;
+    line.querySelector('[data-addons-line-text]').textContent = t(mode === 'signin' ? 'addons.signin.line' : 'addons.waiting.line');
+    line.querySelector('[data-addons-line-btn]').textContent = t(mode === 'signin' ? 'account.signin' : 'addons.waiting.go');
+  };
+  return {
+    signedOut() { close(); lineFor('signin'); },
+    signedIn() { if (line.dataset.mode === 'signin') lineFor(''); },
+    idle() { lineFor(''); },
+    open(d) {
+      lineFor('');
+      q('[data-addons-lede]').textContent = t('addons.lede');
+      q('[data-addons-size]').textContent = t(d.count === 1 ? 'addons.size.one' : 'addons.size.many', { count: d.count, size: d.text });
+      q('[data-addons-now]').textContent = t('addons.start');
+      q('[data-addons-state]').textContent = '';
+      set(0); buttons(true, false, false); open();
+    },
+    item(d) { q('[data-addons-now]').textContent = t('addons.now', { name: d.name }); set(100 * d.done / d.total); },
+    progress(d) { set(100 * d.done / d.total); },
+    done() {
+      set(100); q('[data-addons-now]').textContent = ''; q('[data-addons-state]').textContent = t('addons.done'); buttons(false, false, true);
+      closeTimer = setTimeout(close, 1800);   // closes by itself
+    },
+    cancelled(d) { q('[data-addons-now]').textContent = ''; q('[data-addons-state]').textContent = t('addons.cancelled'); buttons(false, false, true); closeTimer = setTimeout(close, 2600); lineFor(d.waiting ? 'waiting' : ''); },
+    failed(d) {
+      q('[data-addons-now]').textContent = ''; q('[data-addons-state]').textContent = t('addons.failed', { count: d.count });
+      buttons(false, true, true); lineFor(d.waiting ? 'waiting' : '');
+    },
+  };
+}
+
 async function refreshAccount() {
   if (!desk || !desk.account) return;
   const gen = ++acctGen;
@@ -729,6 +799,7 @@ async function refreshAccount() {
   if (gen !== acctGen) return;
   await renderAccount();
   renderCloudList();
+  if (studioAddons) studioAddons.accountChanged(acct);   // 0.14 SZ.5: signed in = check the add-on list (modal only when something is new); signed out = the calm line
 }
 
 /** 0.11 SCF.9: the same state on Studio's taskbar button / dock icon (only when it changed; the shell takes the hub's report). */
@@ -925,6 +996,8 @@ function startCloud() {
   window.addEventListener('offline', () => renderAccount());
   setInterval(() => { if (acct.state === 'signed_in') queue.flush(); }, 60000);
   wireCloudChannel();
+  studioAddons = createStudioAddons({ desk, t, ui: addonsUi(), apps: APPS, version: (suite.version || ''), storage: (() => { try { return localStorage; } catch { return null; } })(), headless: !!headless });
+  window.ccStudioAddons = { isOn: (id) => studioAddons.isOn(id), run: (o) => studioAddons.run(o) };   // the one call another feature makes: is add-on X on this account's list
   refreshAccount();
 }
 
@@ -1030,10 +1103,25 @@ async function runUpdateCheck() {
   say(t('updates.checking'));
   const p = desk.updates.check();
   setTimeout(renderUpdatesSettings, 300);   // shows "checking" (busy) while it runs
+  // 0.14 FX.1022: while a feed update downloads, the shell keeps the bytes in cc_updates_status; show them (a bar in Settings, a line at the status), then the
+  // "installing, Studio closes and opens again" notice before the restart.
+  let polling = true, lastSaid = '';
+  const poll = async () => {
+    while (polling) {
+      await new Promise((ok) => setTimeout(ok, 700));
+      if (!polling) break;
+      let st = null;
+      try { st = await desk.updates.status(); } catch { st = null; }
+      const pv = progressView(st && st.progress);
+      if (pv) { const line = t(pv.key, pv.vars); if (line !== lastSaid) { lastSaid = line; say(line); } renderUpdatesSettings(); }
+    }
+  };
+  poll();
   let r = null, err = null;
   try { r = await p; } catch (e) { err = e || new Error('failed'); }
+  polling = false;
   const o = updateOutcome(r, err);
-  say(t(o.key), o.kind === 'error' ? 'error' : undefined);
+  say(o.detail ? t('updates.err.detail', { text: t(o.key), detail: o.detail }) : t(o.key), o.kind === 'error' ? 'error' : undefined);   // 0.14 FX.1023: the status and reason
   renderUpdatesSettings();
 }
 
@@ -1057,7 +1145,7 @@ async function renderUpdatesSettings() {
     engine ? row(t('settings.updates.engine'), engine.name + ' ' + engine.version) : null,
     row(t('settings.updates.about'), t('settings.updates.about.text')),
     start ? row(t('settings.start'), start.words, ' ', el('span', { class: 'studio-muted' }, start.okText)) : null,
-    row(t('settings.updates.last'), v.last ? [when(v.last.at), ' · ', t(v.last.key)] : t('updates.never')),
+    row(t('settings.updates.last'), v.last ? [when(v.last.at), ' · ', t(v.last.key), ...(v.last.detail ? [' ', el('span', { class: 'studio-muted', 'data-upd-detail': true }, '(' + v.last.detail + ')')] : [])] : t('updates.never')),
     row(t('settings.updates.latest'), !v.latest ? t('updates.latest.unknown')
       : v.latest.same ? [el('strong', {}, t('updates.latest.same')), ' ', t('settings.updates.same.detail', { v: v.latest.version }), ...(v.last ? [' · ', when(v.last.at)] : [])]
         : [el('strong', {}, v.latest.version)]));
@@ -1070,7 +1158,12 @@ async function renderUpdatesSettings() {
   const logBtns = start ? el('div', { class: 'studio-btnrow' },
     el('button', { type: 'button', class: 'studio-btn studio-btn-line studio-btn-sm', 'data-startlog-copy': true, onclick: () => startLogOut('copy') }, t('settings.start.copy')),
     typeof desk.saveDialog === 'function' ? el('button', { type: 'button', class: 'studio-btn studio-btn-line studio-btn-sm', 'data-startlog-save': true, onclick: () => startLogOut('save') }, t('settings.start.save')) : null) : null;
-  box.replaceChildren(...[facts, logBtns, notes, el('div', { class: 'studio-btnrow' }, check, install),
+  // 0.14 FX.1022: the download's bar (bytes of the total, or only the bytes when the size is not known) and the restart notice
+  const pv = v.progress;
+  const bar = pv ? el('div', { class: 'studio-upd-progress', 'data-upd-progress': true, role: 'status' },
+    el('p', { class: 'studio-hint' }, t(pv.key, pv.vars)),
+    pv.percent === null ? el('progress', { class: 'studio-progress' }) : el('progress', { class: 'studio-progress', max: 100, value: pv.percent })) : null;
+  box.replaceChildren(...[facts, logBtns, bar, notes, el('div', { class: 'studio-btnrow' }, check, install),
     v.check.why ? el('p', { class: 'studio-hint', 'data-upd-why': true }, t(v.check.why)) : null,
     auto, autoHint, v.autoNote ? el('p', { class: 'studio-hint' }, t(v.autoNote)) : null].filter(Boolean));
 }
@@ -1198,8 +1291,10 @@ let settingsSections = () => {};
 
 function wireSettings() {
   const dlg = $('[data-settings]');
-  const cur = (() => { try { return localStorage.getItem('cc-space') || 'system'; } catch { return 'system'; } })();
-  dlg.querySelectorAll('input[name="space"]').forEach((r) => { r.checked = r.value === cur; r.addEventListener('change', () => setSpace(r.value)); });
+  // The theme may have been changed in an app window since the hub started: mark what is saved now.
+  const markTheme = () => { const cur = ls.get('cc-space') || 'system'; dlg.querySelectorAll('input[name="space"]').forEach((r) => { r.checked = r.value === cur; }); };
+  markTheme();
+  dlg.querySelectorAll('input[name="space"]').forEach((r) => r.addEventListener('change', () => setSpace(r.value)));
   const lang = dlg.querySelector('[data-set-lang]');
   const langs = suite.langs || [{ code: 'en', name: 'English' }];
   const pick = chosenLang();
@@ -1255,7 +1350,25 @@ function wireSettings() {
   const lastSec = () => { try { return sessionStorage.getItem('cc-hub-settings-sec') || 'general'; } catch { return 'general'; } };
   // A section whose feature this computer lacks is not offered (the browser edition has no account; machines need the shell's machines door)
   settingsSections = (show) => { for (const [name, on] of Object.entries(show)) { const b = secBtns.find((x) => x.dataset.setSec === name); if (b) b.hidden = !on; } pickSec(lastSec()); };
+  // The Global tab's list, grouped as in every app's Settings.
+  const gBtns = [...dlg.querySelectorAll('[data-set-gsec]')];
+  const pickGlobal = (name, focus) => {
+    const want = gBtns.some((b) => b.dataset.setGsec === name) ? name : 'theme';
+    gBtns.forEach((b) => { const on = b.dataset.setGsec === want; if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (on && focus) b.focus(); });
+    dlg.querySelectorAll('[data-set-gpane]').forEach((pn) => { pn.hidden = pn.dataset.setGpane !== want; });
+    try { sessionStorage.setItem('cc-hub-settings-gsec', want); } catch { /* none */ }
+  };
+  gBtns.forEach((b, i) => {
+    b.addEventListener('click', () => pickGlobal(b.dataset.setGsec));
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); pickGlobal(gBtns[(i + d + gBtns.length) % gBtns.length].dataset.setGsec, true); }
+    });
+  });
+  pickGlobal((() => { try { return sessionStorage.getItem('cc-hub-settings-gsec'); } catch { return null; } })());
+  wireSettingsFoot(dlg, markTheme);
   openSettings = (tab = null, sec = null) => {
+    markTheme();
     renderUpdatesSettings();
     pickTab(tab || lastTab());
     if (sec) pickSec(sec); else pickSec(lastSec());
@@ -1265,9 +1378,34 @@ function wireSettings() {
   $('[data-open-settings]').addEventListener('click', () => openSettings());
   doc.querySelectorAll('[data-open-account]').forEach((b) => b.addEventListener('click', () => openSettings('studio', 'account')));
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  doc.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); dlg.open ? dlg.close() : dlg.showModal(); } });
+  doc.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); if (dlg.open) dlg.close(); else openSettings(); } });
   // Another window changed the theme (the apps share cc-space on this origin).
-  window.addEventListener('storage', (e) => { if (e.key === 'cc-space') { const v = e.newValue || 'system'; doc.documentElement.setAttribute('data-space', v === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'model' : 'paper') : v); } });
+  window.addEventListener('storage', (e) => { if (e.key === 'cc-space') { const v = e.newValue || 'system'; doc.documentElement.setAttribute('data-space', v === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'model' : 'paper') : v); markTheme(); } });
+}
+
+// The row under Settings, as in every app (Reset on the left, Done on the right), and the version beside the tabs.
+function wireSettingsFoot(dlg, markTheme) {
+  dlg.querySelector('[data-set-done]').addEventListener('click', () => dlg.close());
+  dlg.querySelector('[data-set-reset]').addEventListener('click', async () => {
+    if (!(await confirmBox(t('settings.reset'), t('settings.reset.confirm'), t('settings.reset')))) return;
+    setSpace('system');
+    markTheme();
+    const size = dlg.querySelector('[data-set-ui]');
+    size.value = '1';
+    size.dispatchEvent(new Event('change'));
+    ls.set(INPUT_FAMILY_KEY, null);
+    dlg.querySelector('[data-set-input]').value = '';
+    const news = dlg.querySelector('[data-set-news]');
+    if (!news.checked) { news.checked = true; news.dispatchEvent(new Event('change')); }
+    ls.set(LS.always, null);
+    renderSettingsTypes();
+    say(t('settings.reset.done'));
+  });
+  const out = dlg.querySelector('[data-set-version]');
+  const show = (version, where) => { out.textContent = t('studio.name') + ' ' + version + ' – ' + where; };
+  const built = suite.build === 'dev' ? t('tile.dev') : String(suite.build || '');
+  show(built, t('settings.version.browser'));
+  if (desk) Promise.resolve(desk.info()).then((i) => show(String((i && i.version) || built), i && (i.platform === 'android' || i.platform === 'ios') ? t('settings.version.mobile') : t('settings.version.desktop'))).catch(() => {});
 }
 
 // How long a new invite link works (DEC-7, owner 2026-10-25: a default here, changed per link in the app's Link options;
@@ -1394,7 +1532,7 @@ for (const d of document.querySelectorAll('details[data-collapse]')) {
 { const ac = mountActivity({ box: $('[data-activity]'), log: activityLog, t, el }); ac.render(); }   // AC.13: what the assistants did
 if (desk && desk.ask) { const box = $('[data-askkey]'); box.hidden = false; mountAskKey({ box: $('[data-askkey-body]'), desk, t, el, say }).render(); serveAsk({ channel, desk }); }   // AC.11: the key in the credential store, the Ask box on it
 { const sc = mountStandards({ box: $('[data-standards]'), t, el, say }); sc.render(); }   // AC.14: the firm's house rules, for every AI
-if (desk && desk.connect) { const ca = mountConnectAi({ box: $('[data-connectai]'), desk, relay, t, el, say }); ca.render(); channel.on('control.status', () => setTimeout(ca.render, 0));
+if (desk && desk.connect) { const ca = mountConnectAi({ box: $('[data-connectai]'), desk, relay, t, el, say }); ca.render(); channel.on('control.status', () => setTimeout(() => assistQueue.then(ca.render), 0));
   // AC.3: the hosted connector, through the shell's proxy (the device token never reaches this page)
   const hbox = $('[data-hosted]');
   if (desk.cloud && hbox) { hbox.hidden = false; const hc = mountHosted({ box: hbox, desk, relay, t, el, say }); hc.render(); }
@@ -1409,7 +1547,7 @@ window.addEventListener('focus', () => renderRecent());
 doc.addEventListener('visibilitychange', () => { if (!doc.hidden) { renderRecent(); refreshWindows(); } });
 setInterval(() => renderSiteNews(), 3600000);   // the feed itself asks the site at most once a day
 refreshWindows();
-if (desk && desk.windows && typeof desk.windows.onChange === 'function') desk.windows.onChange(() => refreshWindows());
+if (desk && desk.windows && typeof desk.windows.onChange === 'function') desk.windows.onChange((ev) => { if (ev && ev.type === 'closed' && ev.id) windowGone(String(ev.id)); refreshWindows(); });
 wireLaunch();
 if (!headless) startCloud();   // headless: no account, no sign-in prompt
 const join = wireJoin({ doc, win: window, desk, onAccountChange, t, say, openApp, askApp, appBy, apps: APPS });

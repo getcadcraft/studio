@@ -105,8 +105,12 @@ export function mountConnectAi({ box, desk, relay = null, t, el, say }) {
       return el('li', { class: 'studio-connectai-row' }, ...kids);
     }));
     const result = el('ul', { class: 'studio-connectai-check', 'data-connectai-check': true });
+    // FX.850: where the connection file really is and whether it is there now (a Studio before this said neither)
+    const f = env.connectFile;
+    const fileNote = f && f.path ? el('p', { class: 'studio-hint', 'data-connectai-file': f.exists ? 'there' : 'missing' },
+      t('connectai.file', { file: f.path }) + ' ' + t(f.exists ? 'connectai.file.there' : 'connectai.file.missing')) : '';
     body.replaceChildren(
-      el('p', {}, t('connectai.lead')), list,
+      el('p', {}, t('connectai.lead')), list, fileNote,
       el('div', { class: 'studio-assist-block' },
         el('div', { class: 'studio-assist-head' }, el('strong', {}, t('connectai.test')), copy(TEST_PROMPT)),
         el('pre', { class: 'studio-assist-pre' }, TEST_PROMPT)),
