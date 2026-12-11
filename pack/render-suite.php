@@ -57,17 +57,28 @@ $stage = sys_get_temp_dir() . '/cc-studio-' . bin2hex(random_bytes(4));
 @mkdir("$stage/devshell/site/core/components", 0775, true);
 @mkdir("$stage/devshell/site/core/classes", 0775, true);
 foreach (['render.php', 'stubs.php'] as $f) copy("$site/devshell/$f", "$stage/devshell/$f");
-copy("$pub/core/components/app-settings.inc", "$stage/devshell/site/core/components/app-settings.inc");
+// Unification T6 (2026-12-08): the two page parts a pack carries are read from this build's own folder (edition_shell_src() in the site's
+// devshell/edition.php: a dev build the tree, a release the held copy). A missing part stops the pack.
+copy(edition_shell_src($pub, $build, 'core/components/app-settings.inc') ?? $fail("the page part app-settings.inc is missing on the website for a $build build"), "$stage/devshell/site/core/components/app-settings.inc");
 // 0.12 (owner 2026-11-29): the start-up splash render.php prints in an edition of 0.12 or later, with its stylesheet and blueprint floor
-if (is_file("$pub/core/components/app-splash.inc")) {
-    copy("$pub/core/components/app-splash.inc", "$stage/devshell/site/core/components/app-splash.inc");
+{
+    copy(edition_shell_src($pub, $build, 'core/components/app-splash.inc') ?? $fail("the page part app-splash.inc is missing on the website for a $build build"), "$stage/devshell/site/core/components/app-splash.inc");
     @mkdir("$stage/devshell/site/core/components/sheets", 0775, true); @mkdir("$stage/devshell/site/assets/css", 0775, true);
     foreach (glob("$pub/core/components/sheets/*.svg.inc") ?: [] as $f) copy($f, "$stage/devshell/site/core/components/sheets/" . basename($f));
-    copy("$pub/assets/css/app-splash.css", "$stage/devshell/site/assets/css/app-splash.css");
+    // Unification close-out 2026-12-08: the stylesheet's source on the website moved (edition_shell_src() in the site's devshell/edition.php)
+    copy(edition_shell_src($pub, $build, 'assets/css/app-splash.css') ?? $fail('the shared stylesheet app-splash.css is missing on the website'), "$stage/devshell/site/assets/css/app-splash.css");
 }
 copy("$pub/core/classes/Lang.php", "$stage/devshell/site/core/classes/Lang.php");
 $copyTree("$pub/assets/lang/shell", "$stage/devshell/site/assets/lang/shell");
-if (is_dir("$pub/assets/workspaces")) $copyTree("$pub/assets/workspaces", "$stage/devshell/site/assets/workspaces");   // the built-in layouts (0.7 WS.6) for workspaceConfig()
+// Unification close-out 2026-12-08 (as the site's devshell/pack.php): the layouts' source on the website moved. A dev build's are in
+// assets/layouts/, a release's are held in assets/TMPUSE/workspaces/. This line used to skip quietly when the folder was missing, which would
+// have drawn every app page of the suite without its built-in layouts; now a missing source stops the pack.
+// 2026-12-10: a release reads its own locked folder (assets/releases/<build>/layouts) through the site's edition_release_dir(); the held
+// copy answers only for 0.13 and older with no lock, and a later release with no lock stops here.
+try { $__layoutsSrc = $build === 'dev' ? $pub . '/assets/layouts' : rtrim(edition_release_dir($pub, $build, 'layouts'), '/'); }
+catch (RuntimeException $e) { $fail($e->getMessage()); }
+if (!is_dir($__layoutsSrc)) $fail("the layouts folder $__layoutsSrc is missing");
+edition_copy_layouts($__layoutsSrc, "$stage/devshell/site/assets/workspaces");   // the built-in layouts (0.7 WS.6) for workspaceConfig(); the files only, never the page parts' subfolder
 $copyTree("$ed/$appRel", "$stage/app");
 foreach (['ui.inc', 'settings.inc'] as $f) if (is_file("$src/$f")) copy("$src/$f", "$stage/app/$f");
 file_put_contents("$stage/offline.json", json_encode($offline, JSON_UNESCAPED_SLASHES));
