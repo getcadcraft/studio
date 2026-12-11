@@ -35,8 +35,8 @@ const devDir = fs.readdirSync(path.join(suite, 'apps/cadcraft/assets/apps/cadcra
 if (!fs.existsSync(path.join(suite, 'apps/cadcraft/assets/apps/cadcraft', devDir, 'live.js'))) { console.error('the suite\'s CadCraft has no live.js (repack it)'); process.exit(1); }
 
 await import(path.join(SITE, 'tools/live-crypto/node-hook.mjs'));
-const Crypto = await import(path.join(SITE, 'public_html/assets/js/live-crypto.js'));
-const { LiveClient, webSocketTransport } = await import(path.join(SITE, 'public_html/assets/js/live-client.js'));
+const Crypto = await import(path.join(SITE, 'public_html/assets/scripts/live-crypto.js'));
+const { LiveClient, webSocketTransport } = await import(path.join(SITE, 'public_html/assets/scripts/live-client.js'));
 const { toyAdapter } = await import(path.join(SITE, 'tools/live-test/toy-adapter.mjs'));
 
 const TOKEN = 'studio-test-' + Math.random().toString(36).slice(2);

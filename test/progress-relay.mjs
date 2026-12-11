@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = process.env.CADCRAFT_SITE || '/var/www/CADCRAFT/getcadcraft.com';
 const { openChannel } = await import(pathToFileURL(path.join(HERE, '../hub/channel.js')).href);
-const H = await import(pathToFileURL(path.join(SITE, 'public_html/assets/js/host.js')).href);
+const H = await import(pathToFileURL(path.join(SITE, 'public_html/assets/scripts/host.js')).href);
 let pass = 0, fail = 0;
 const ok = (c, m, x) => { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m, x === undefined ? '' : JSON.stringify(x).slice(0, 400)); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

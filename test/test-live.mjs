@@ -69,7 +69,7 @@ section('The link secret (LV.23)');
   ok(I.linkSecretBytes('abc') === null && I.linkSecretBytes('a'.repeat(23)) === null && I.linkSecretBytes('a3FvQ2xpZW50U2VjcmV0MT+') === null, 'too short, a dangling character, a non-url character');
   if (SITE) {
     await import(path.join(SITE, 'tools/live-crypto/node-hook.mjs'));
-    const LC = await import(path.join(SITE, 'public_html/assets/js/live-crypto.js'));
+    const LC = await import(path.join(SITE, 'public_html/assets/scripts/live-crypto.js'));
     let same = true;
     for (let i = 0; i < 200; i++) {
       const x = I.newLinkSecret();
@@ -228,7 +228,7 @@ section('Live words in every hub language');
   const live = Object.keys(en).filter((k) => k.startsWith('window.live.') || k.startsWith('live.join.'));
   const unused = live.filter((k) => !exact.includes(k) && !prefixes.some((p) => k.startsWith(p)));
   ok(!unused.length, 'no unused Live keys' + (unused.length ? ': ' + unused.join(', ') : ''));
-  const I18N = SITE ? await import(path.join(SITE, 'public_html/assets/js/i18n.js')) : null;
+  const I18N = SITE ? await import(path.join(SITE, 'public_html/assets/scripts/i18n.js')) : null;
   for (const l of langs.filter((x) => x !== en)) {
     const miss = live.filter((k) => !(k in l));
     ok(!miss.length, `${l['@locale']}: every Live key` + (miss.length ? ': ' + miss.join(', ') : ''));

@@ -15,7 +15,7 @@
  * NO click, key or pointer event anywhere: the test counts trusted input events on every page and requires zero, and
  * counts shell dialogs (open/save/folder) and requires zero.
  *
- *   node test/headless-chain.mjs [--app part|detail|cad|markup|readonly|all] [--shots <dir>] [--verbose] [--json <file>] [--suite <packed suite>]
+ *   node test/headless-chain.mjs [--app part|detail|cad|markup|readonly|gone|all] [--shots <dir>] [--verbose] [--json <file>] [--suite <packed suite>]
  *
  * Run as root (own test admin via the site's tools/mcp/test/admin.php up|down; the lab needs a staff sign-in). Needs the
  * official MCP SDK client (`(cd <site>/tools/mcp/test && npm install)`), playwright-core and a packed suite (index.html filled
@@ -75,9 +75,13 @@ function rssMb() {
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const overlay = hubOverlay(SUITE_DIR);
-const FROM_SITE = { 'hub/host.js': 'public_html/assets/js/host.js', 'hub/ai-standards.js': 'public_html/assets/js/ai-standards.js', 'hub/packs.mjs': 'tools/mcp/packs.mjs' };
+const FROM_SITE = { 'hub/host.js': 'public_html/assets/scripts/host.js', 'hub/ai-standards.js': 'public_html/assets/scripts/ai-standards.js', 'hub/packs.mjs': 'tools/mcp/packs.mjs' };
 const studioFile = (rel) => {
   if (FROM_SITE[rel]) return { type: TYPES['.js'], body: fs.readFileSync(path.join(SITE, FROM_SITE[rel])) };   // the lab's host.js, as the packer copies it
+  // 0.14 SZ.5: the packer puts the add-on kit beside the hub; a suite packed before that has none
+  if (rel === 'hub/addons-studio.js') return { type: TYPES['.js'], body: fs.readFileSync(path.join(STUDIO, rel)) };
+  if (rel === 'hub/addons-kit/addons.js') return { type: TYPES['.js'], body: fs.readFileSync(path.join(SITE, 'public_html/assets/scripts/addons.js')) };
+  if (rel === 'hub/addons-kit/trust.js') return { type: TYPES['.js'], body: fs.readFileSync(path.join(SITE, 'public_html/assets/apps/cadcraft/dev/addons/trust.js')) };
   const o = overlay(rel);
   if (o) return o;
   const f = path.resolve(SUITE_DIR, rel);
@@ -466,7 +470,33 @@ async function sReadOnly() {
 }
 
 const T0 = Date.now();
-const RUN = { part: sPart, detail: sDetail, cad: sCad, markup: sMarkup, readonly: sReadOnly };
+async function sGone() {
+  const S = await startStudio('gone', { allow: ALL, apps: ['markupcraft', 'detailcraft'] });
+  section('FX.898: a window gone without bye');
+  await checkStart(S, ['markupcraft', 'detailcraft']);
+  await connect(S);
+  await tool(S, null, 'studio_apps_open', { app: 'markupcraft' });
+  await tool(S, null, 'studio_apps_open', { app: 'detailcraft' });
+  const list = async () => { const t0 = Date.now(); const r = await S.client.listTools(); return { ms: Date.now() - t0, m: r.tools.filter((t) => t.name.startsWith('markup_')).length, d: r.tools.filter((t) => t.name.startsWith('detail_')).length }; };
+  const wins = async () => sc(await tool(S, null, 'studio_windows_list')).windows;
+  let a = await list();
+  ok(a.m > 0 && a.d > 0, 'both apps listed', a);
+  const [id, x] = [...S.pages].find(([, v]) => v.app === 'markupcraft');
+  // silent first: the window stays but its answers go nowhere
+  await x.page.evaluate(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (m && (m.type === 'control.response' || m.type === 'bye')) return; return o.call(this, m); }; });
+  a = await list();
+  ok(a.d > 0 && a.ms > 7000 && a.ms < 12000, 'a window that does not answer: tools/list still answers, after the short wait', a);
+  // then gone without a word: the shell's list no longer has it
+  S.pages.delete(id); await x.page.close();
+  await S.hub.evaluate(() => window.__hlChanged());
+  await sleep(800);
+  const w = await wins();
+  ok(!w.some((v) => v.app === 'markupcraft') && w.some((v) => v.app === 'detailcraft'), 'the hub forgot the closed window', w);
+  a = await list();
+  ok(a.d > 0 && a.ms < 2000, 'tools/list is quick again', a);
+  await finish(S);
+}
+const RUN = { gone: sGone, part: sPart, detail: sDetail, cad: sCad, markup: sMarkup, readonly: sReadOnly };
 try {
   const todo = WHICH === 'all' ? Object.keys(RUN) : WHICH.split(',');
   for (const k of todo) {

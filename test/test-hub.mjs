@@ -354,6 +354,23 @@ const code = (c) => U.updateOutcome(null, Object.assign(new Error('x'), { code: 
 ok(code('no_build').key === 'updates.err.no_build' && code('no_build').kind === 'info', 'a release with no file for this system says so (info, not an error)');
 ok(['network', 'feed', 'signature', 'install'].every((c) => code(c).key === 'updates.err.' + c && code(c).kind === 'error'), 'network, feed, signature and install each have their own sentence');
 ok(U.updateOutcome(null, new Error('boom')).key === 'updates.failed' && U.updateOutcome(null, 'weird').key === 'updates.failed', 'an unknown failure keeps the generic sentence');
+// 0.14 FX.1022 / FX.1023: download progress words and a failed check's status and reason
+ok(U.errorDetail(Object.assign(new Error('feed: HTTP 400 bad_edition'), { code: 'feed' })) === 'HTTP 400 bad_edition' && U.errorDetail(new Error('boom')) === '' && U.errorDetail(null) === '', 'a failure keeps the text after its code (HTTP 400 bad_edition)');
+ok(U.updateOutcome(null, Object.assign(new Error('feed: HTTP 400 bad_edition'), { code: 'feed' })).detail === 'HTTP 400 bad_edition' && U.updateOutcome('current').detail === undefined, 'updateOutcome carries the detail of a failure only');
+{
+  const d = U.progressView({ phase: 'downloading', got: 412300000, total: 948000000, percent: 43 });
+  ok(d.key === 'updates.progress' && d.vars.got === '412.3 MB' && d.vars.total === '948.0 MB' && d.vars.percent === '43' && d.percent === 43 && !d.installing, 'download progress: bytes of the total and a percent');
+  const u = U.progressView({ phase: 'downloading', got: 5000000, total: 0, percent: 0 });
+  ok(u.key === 'updates.progress.unknown' && u.percent === null && u.vars.got === '5.0 MB', 'no total: only the bytes, no bar value');
+  const i = U.progressView({ phase: 'installing', got: 948000000, total: 948000000, percent: 100 });
+  ok(i.key === 'updates.installing' && i.installing && i.percent === 100 && U.progressView(null) === null && U.progressView({ phase: 'x' }) === null, 'installing: the restart notice; nothing downloading: null');
+}
+{
+  const base = { available: true, auto: true, autoAllowed: true, source: 'feed', edition: 'installer', version: '0.12.1', platform: 'windows', busy: false };
+  const f = U.updatesView({ ...base, last: { at: 1, outcome: 'feed', latest: '', notes: '', detail: 'HTTP 400 bad_edition' } });
+  ok(f.last.key === 'updates.err.feed' && f.last.detail === 'HTTP 400 bad_edition' && U.updatesView({ ...base, last: { at: 1, outcome: 'current' } }).last.detail === '', 'Settings shows the status and reason under a failed check, and nothing under a good one');
+  ok(U.updatesView({ ...base, busy: true, progress: { phase: 'downloading', got: 1, total: 2, percent: 50 } }).progress.percent === 50, 'the view carries the progress');
+}
 {
   const en = JSON.parse(fs.readFileSync(path.join(STUDIO, 'hub/lang/en.json'), 'utf8'));
   const keys = ['updates.current', 'updates.declined', 'updates.busy', 'updates.none', 'updates.done', 'updates.failed', ...['no_build', 'network', 'feed', 'signature', 'install'].map((c) => 'updates.err.' + c)];
@@ -551,7 +568,7 @@ section('Studio with no display (headless.js; AGENTS-SPEC § 9f)');
   ok(Hl.writeRules({ setItem() { throw new Error('private mode'); } }, f, ['partcraft']).partcraft.enabled, 'private mode: a refused write does not stop the start');
   // host.js reads the same entry back (assistantPrefs): the written rule must be one it accepts
   if (SITE) {
-    const H = await import(path.join(SITE, 'public_html/assets/js/host.js'));
+    const H = await import(path.join(SITE, 'public_html/assets/scripts/host.js'));
     const host = { app: 'partcraft', win: { localStorage: st } };
     const p = H.assistantPrefs(host);
     ok(p.enabled === true && p.groups.join() === 'read,edit' && p.folders.join() === '/data', 'host.js assistantPrefs reads the hub\'s rule back unchanged', p);
