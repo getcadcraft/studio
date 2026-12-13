@@ -12,8 +12,10 @@
  * "always use" choice answers. The other apps in `apps` are offered as "Open in …".
  */
 
+import { GENERATED } from './routes.gen.js';
+
 /** Extension → apps that open it, the first being the default. ask: the hub asks (no sensible default). */
-export const ROUTES = Object.freeze({
+const HAND = {
   dwg: { apps: ['cadcraft', 'bimcraft', 'modelcraft', 'civilcraft'] },
   dxf: { apps: ['cadcraft', 'bimcraft', 'modelcraft', 'civilcraft'] },
   ccsheets: { apps: ['cadcraft'] },                                           // W2.13: CadCraft sheet sets
@@ -38,7 +40,13 @@ export const ROUTES = Object.freeze({
   detailcraft: { apps: ['detailcraft'] }, 'detailcraft.json': { apps: ['detailcraft'] },
   'partcraft.json': { apps: ['partcraft'] }, sc: { apps: ['partcraft'] }, solidcraft: { apps: ['partcraft'] },
   sldprt: { apps: ['partcraft'] }, sldasm: { apps: ['partcraft'] },
-});
+};
+
+// Everything else /formats lists as opened by an app (routes.gen.js, built from the same list by tools/gen-routes.mjs before every build).
+// The hand-set entries above win (their default app and order); a type several apps open is asked about, like PDF.
+const merged = { ...HAND };
+for (const [ext, apps] of Object.entries(GENERATED)) if (!Object.prototype.hasOwnProperty.call(merged, ext) && apps.length) merged[ext] = apps.length > 1 ? { apps: [...apps], ask: true } : { apps: [...apps] };
+export const ROUTES = Object.freeze(merged);
 
 /** "Plan.DWG" → "dwg"; "Job.takeoff.json" → "takeoff.json" (a known two-part type wins); no dot → "". */
 export function extOf(name) {
@@ -47,20 +55,35 @@ export function extOf(name) {
   if (parts.length < 2 || (parts.length === 2 && parts[0] === '')) return '';
   if (parts.length >= 3) {
     const two = parts.slice(-2).join('.');
-    if (Object.prototype.hasOwnProperty.call(ROUTES, two)) return two;
+    if (table(two)) return two;
   }
   return parts[parts.length - 1];
 }
 
+// Formats learned since the build (formats-feed.js, every three days): only extensions the built-in table does not know. Never overrides it.
+let learned = {};
+export function setLearned(map) {
+  learned = {};
+  for (const [ext, apps] of Object.entries(map || {})) if (!Object.prototype.hasOwnProperty.call(ROUTES, ext) && Array.isArray(apps) && apps.length) learned[ext] = apps.length > 1 ? { apps: [...apps], ask: true } : { apps: [...apps] };
+}
+const table = (ext) => (Object.prototype.hasOwnProperty.call(ROUTES, ext) ? ROUTES[ext] : Object.prototype.hasOwnProperty.call(learned, ext) ? learned[ext] : null);
+
 /** Every extension the suite's apps open (for the open dialog's filter and the drop zone). */
 export function knownExtensions(apps = null) {
-  return Object.keys(ROUTES).filter((e) => !apps || ROUTES[e].apps.some((a) => apps.includes(a)));
+  const all = { ...learned, ...ROUTES };
+  return Object.keys(all).filter((e) => !apps || all[e].apps.some((a) => apps.includes(a)));
+}
+
+/** Every extension as { ext, apps } (the apps this suite holds, default first), sorted by extension; for Settings › Opening files. Two-part types (x.json) included. */
+export function typeList(apps = null) {
+  const all = { ...learned, ...ROUTES };
+  return Object.keys(all).sort().map((ext) => ({ ext, apps: all[ext].apps.filter((a) => !apps || apps.includes(a)) })).filter((r) => r.apps.length);
 }
 
 /** Who opens `name`. */
 export function route(name, { apps = null, always = {} } = {}) {
   const ext = extOf(name);
-  const r = Object.prototype.hasOwnProperty.call(ROUTES, ext) ? ROUTES[ext] : null;
+  const r = table(ext);
   if (!r) return { ext, known: false, apps: [], app: null, ask: false };
   const list = r.apps.filter((a) => !apps || apps.includes(a));
   if (!list.length) return { ext, known: true, apps: [], app: null, ask: false };
@@ -91,8 +114,9 @@ export function cleanAlways(raw, apps = null) {
   const out = {};
   if (!o || typeof o !== 'object') return out;
   for (const [ext, app] of Object.entries(o)) {
-    if (!Object.prototype.hasOwnProperty.call(ROUTES, ext) || typeof app !== 'string') continue;
-    if (!ROUTES[ext].apps.includes(app) || (apps && !apps.includes(app))) continue;
+    const r = table(ext);
+    if (!r || typeof app !== 'string') continue;
+    if (!r.apps.includes(app) || (apps && !apps.includes(app))) continue;
     out[ext] = app;
   }
   return out;

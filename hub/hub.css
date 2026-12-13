@@ -409,3 +409,13 @@ textarea[data-standards-text]:focus-visible { outline: var(--pen-3, 2px) solid v
 .studio-addons-state { min-height: 1.5em; margin: 0.25rem 0 0.75rem; font-weight: 600; }
 .studio-addons-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
 .studio-addons-line[hidden] { display: none; }
+
+/* Settings › Opening files: a searchable, scrolling list of file types (owner 2026-12-11), built to hold the whole /formats list. */
+.studio-types-tools { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .5rem; }
+.studio-types-q { flex: 1 1 14rem; min-width: 0; }
+.studio-types-all { display: inline-flex; gap: .4rem; align-items: center; }
+.studio-types-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--pen-2, currentColor); }
+.studio-types-row { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr); gap: .5rem; align-items: center; padding: .3rem .6rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.studio-types-row:last-child { border-bottom: 0; }
+.studio-types-ext { font-weight: 600; overflow-wrap: anywhere; }
+.studio-types-one { opacity: .75; }

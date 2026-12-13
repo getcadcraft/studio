@@ -31,15 +31,38 @@ ok(!R.route('notes.docx', { apps: ALL }).known && R.route('notes.docx', { apps: 
 const g = R.group(['a.dwg', 'b.pdf', 'c.dwg', 'd.zzz', 'e.ifc'], { apps: ALL });
 ok(g.byApp.get('cadcraft').join() === '0,2' && g.ask.length === 1 && g.unknown.length === 1 && g.byApp.get('bimcraft').join() === '4', 'group(): batches per app, questions and unknowns apart');
 ok(JSON.stringify(R.cleanAlways('{"pdf":"takeoffcraft","dwg":"evil","zzz":"cadcraft","ifc":"partcraft"}', ALL)) === '{"pdf":"takeoffcraft"}' && JSON.stringify(R.cleanAlways('not json')) === '{}', 'cleanAlways drops apps that cannot open the type, unknown types, junk');
-ok(R.knownExtensions(['markupcraft']).join() === 'pdf', 'knownExtensions for a suite');
+ok(R.knownExtensions(['markupcraft']).includes('pdf') && R.knownExtensions(['markupcraft']).includes('jpeg') && !R.knownExtensions(['markupcraft']).includes('dwg'), 'knownExtensions for a suite');
 // 0.12 (FX.624): the apps' own endings since DC.130, SolidCraft designs (ORS4.46) and SolidWorks files (ORS4.17) reach their app from the hub
 ok(R.route('Kitchen.takeoffcraft', { apps: ALL }).app === 'takeoffcraft' && R.route('Road.civilcraft', { apps: ALL }).app === 'civilcraft'
   && R.route('Frame.detailcraft', { apps: ALL }).app === 'detailcraft', 'FX.624: .takeoffcraft, .civilcraft, .detailcraft → their app');
 ok(R.extOf('IFC demo road.civilcraft.json') === 'civilcraft.json' && R.route('IFC demo road.civilcraft.json', { apps: ALL }).app === 'civilcraft'
   && R.route('Sample frame.detailcraft.json', { apps: ALL }).app === 'detailcraft' && R.route('Bracket.partcraft.json', { apps: ALL }).app === 'partcraft', 'FX.624: the older .<app>.json names still reach their app');
 ok(['Gear.sc', 'Gear.solidcraft', 'Bracket.SLDPRT', 'Jig.sldasm'].every((n) => R.route(n, { apps: ALL }).app === 'partcraft'), 'FX.624: .sc, .solidcraft, .sldprt, .sldasm → PartCraft');
-ok(!R.route('notes.json', { apps: ALL }).known, 'a plain .json is still not routed (it could be anything)');
-ok(R.knownExtensions(['partcraft']).filter((e) => !e.includes('.')).join() === 'stl,step,stp,craft,sc,solidcraft,sldprt,sldasm', 'the Open dialog filter of a PartCraft-only suite names the new types');
+ok(R.route('notes.json', { apps: ALL }).known && R.route('notes.json', { apps: ALL }).ask, 'a plain .json several apps open is asked about');
+{ const j = R.route('230-IMG_4567.jpeg', { apps: ALL }); ok(j.known && j.apps[0] === 'markupcraft' && j.ask, '.jpeg is known: MarkupCraft first, the hub asks'); }
+{ const G = (await import(path.join(STUDIO, 'hub/routes.gen.js'))).GENERATED; const F = JSON.parse(fs.readFileSync(path.join(STUDIO, '../getcadcraft.com/public_html/core/data/formats.json'), 'utf8')).formats;
+  const lost = []; for (const f of F) for (const e of f.ext) if (Object.values(f.apps || {}).some((v) => v.open) && !R.route('x' + e, { apps: ALL }).known) lost.push(e);
+  ok(!lost.length && G.jpeg, 'every extension /formats lists as opened is routed' + (lost.length ? ': ' + lost.join(' ') : '')); }
+ok(['stl', 'step', 'stp', 'craft', 'sc', 'solidcraft', 'sldprt', 'sldasm', '3mf'].every((e) => R.knownExtensions(['partcraft']).includes(e)), 'the Open dialog filter of a PartCraft-only suite names the new types');
+{ const L = R.typeList(ALL); ok(L.length > 150 && L.every((r, i) => i === 0 || L[i - 1].ext <= r.ext) && L.find((r) => r.ext === 'jpeg').apps.length > 1, 'typeList: every type, sorted, apps per type');
+  ok(R.cleanAlways({ jpeg: 'markupcraft', jpg: 'cadcraft', pdf: 'cadcraft' }, ALL).jpeg === 'markupcraft' && !R.cleanAlways({ pdf: 'cadcraft' }, ALL).pdf, '"always use" accepts any routed type, only for an app that opens it'); }
+// Every-three-days format check (formats-feed.js)
+{
+  const FF = await import(path.join(STUDIO, 'hub/formats-feed.js'));
+  const mem = (() => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; })();
+  let calls = 0, t0 = 1e12; const applied = [];
+  const fetchOk = async () => { calls++; return { ok: true, json: async () => ({ data: { version: '9.9', routes: { zzz: ['partcraft'], '../bad': ['cadcraft'], pdf: ['cadcraft'], qqq: ['nopeapp'] } } }) }; };
+  const ff = FF.formatsFeed({ fetch: fetchOk, storage: mem, now: () => t0, apps: ALL, apply: (m) => applied.push(m) });
+  let r = await ff.check(); ok(r.asked && r.ok && calls === 1 && applied[0].zzz && !applied[0]['../bad'] && !applied[0].qqq, 'format check: asks, keeps only well-formed extensions and this suite\'s apps');
+  r = await ff.check(); ok(!r.asked && calls === 1, 'format check: not again within three days');
+  t0 += FF.EVERY_MS + 1; r = await ff.check(); ok(r.asked && calls === 2, 'format check: asks again after three days');
+  t0 += FF.EVERY_MS + 1; const bad = FF.formatsFeed({ fetch: async () => { throw new Error('offline'); }, storage: mem, now: () => t0, apps: ALL, apply: () => {} });
+  r = await bad.check(); ok(r.asked && !r.ok && JSON.parse(mem.getItem('cadcraft.studio.formats')).routes.zzz, 'format check: offline keeps the last good list');
+  R.setLearned({ zzz: ['partcraft'], pdf: ['cadcraft'], multi: ['cadcraft', 'bimcraft'] });
+  ok(R.route('a.zzz', { apps: ALL }).app === 'partcraft' && R.route('a.multi', { apps: ALL }).ask && R.route('a.pdf', { apps: ALL }).apps.includes('markupcraft') && !R.route('a.pdf', { apps: ALL }).apps.includes('cadcraft'), 'a learned extension routes; a built-in one is never overridden');
+  R.setLearned({});
+}
+
 // Every type the desktop installer associates is routed (the desktop shell's apps.json; CADCRAFT_SHELL, else skipped).
 if (SHELL) {
   const deskApps = JSON.parse(fs.readFileSync(path.join(SHELL, 'apps.json'), 'utf8'));

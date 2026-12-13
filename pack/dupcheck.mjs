@@ -24,6 +24,8 @@ export const ALLOW = [
     why: 'two library folders (liberation-sans for the sheets and PDFs, liberation-fonts for PartCraft\'s text tool), each with its own LICENSE and address in the apps\' code' },
   { files: /^apps\/[^/]+\/assets\/apps\/[^/]+\/[^/]+\/crs-db\.json$/,
     why: 'the coordinate-system table is app data each app reads from its own build folder (not a third-party library); a candidate for the shared shell later' },
+  { files: /^apps\/[^/]+\/assets\/apps\/[^/]+\/[^/]+\/addons\/[^/]+\/lang\/[^/]+\.json$/,
+    why: 'a bundled add-on is copied whole into each app that bundles it, and loads its language files from its own folder; where every app\'s strings are the same the files match (0.14.2: the dome add-on, 10 languages in two or three apps; fr.json just over 256 KB). A candidate for one shared add-on folder later' },
 ];
 
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

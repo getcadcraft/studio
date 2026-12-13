@@ -123,6 +123,7 @@ function pageStandIn(cfg) {
       stop: async () => call('ctl', { op: 'stop' }),
       newToken: async () => call('ctl', { op: 'newToken' }),
       dropSession: async (sid) => call('ctl', { op: 'dropSession', sid }),
+      notice: async (note, sessions) => call('ctl', { op: 'notice', note, sessions }),   // 0.14 MW.589: the shell's GET /mcp streams (control.rs, cargo test --lib control::)
     };
     desk.windows = {
       open: async (o) => call('win.open', { app: o.app, paths: o.paths || [], search: o.search || '' }),
@@ -141,7 +142,7 @@ async function startStudio(name, headless, { files = {} } = {}) {
   const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hl-outside-')));
   for (const [rel, src] of Object.entries(files)) fs.copyFileSync(src, path.join(root, rel));
   const flags = { allow: headless.allow, apps: headless.apps, roots: headless.noRoot ? [] : [root], open: headless.open || [] };
-  const S = { name, root, outside, flags, dialogs: [], native: [], requests: [], problems: [], t0: Date.now(), peak: 0, srv: null, pages: new Map(), seq: 0, hub: null, client: null };
+  const S = { name, root, outside, flags, dialogs: [], native: [], requests: [], problems: [], t0: Date.now(), peak: 0, srv: null, pages: new Map(), seq: 0, hub: null, client: null, notices: [] };
   // the lab's staff sign-in: once per run (the site allows 10 sign-in tries in 10 minutes), the cookies reused by every Studio
   if (!STATE) {
     const first = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
@@ -217,6 +218,7 @@ async function startStudio(name, headless, { files = {} } = {}) {
       }
       if (a.op === 'stop') { if (S.srv) { await S.srv.close(); S.srv = null; } return srvState(); }
       if (a.op === 'newToken') { if (S.srv) S.srv.newToken(); return srvState(); }
+      if (a.op === 'notice') { S.notices.push({ note: a.note, sessions: a.sessions }); return a.sessions ? a.sessions.length : 0; }
       if (a.op === 'dropSession') { return S.srv ? S.srv.dropSession(a.sid) : false; }
     }
     throw new Error('unknown op ' + op);
@@ -240,7 +242,7 @@ async function connect(S, name = 'headless-chain-test') {
   return S.client;
 }
 const pub = (key, local) => (local.startsWith(key + '_') ? local : key + '_' + local);
-const KEY = { cadcraft: 'cad', detailcraft: 'detail', partcraft: 'part', markupcraft: 'markup' };
+const KEY = { cadcraft: 'cad', detailcraft: 'detail', partcraft: 'part', markupcraft: 'markup', modelcraft: 'model' };
 const text = (r) => (r && r.content ? r.content.map((c) => c.text || '').join(' ') : '');
 const sc = (r) => (r && r.structuredContent) || (() => { try { return JSON.parse(text(r)); } catch { return {}; } })();
 async function tool(S, app, local, a = {}) {
@@ -496,7 +498,68 @@ async function sGone() {
   ok(a.d > 0 && a.ms < 2000, 'tools/list is quick again', a);
   await finish(S);
 }
-const RUN = { gone: sGone, part: sPart, detail: sDetail, cad: sCad, markup: sMarkup, readonly: sReadOnly };
+
+async function sChanges() {
+  const S = await startStudio('changes', { allow: ALL, apps: ['partcraft', 'modelcraft'] });
+  section('MW.589: change notices on the open stream, the filter, and changes_since');
+  await checkStart(S, ['partcraft', 'modelcraft']);
+  await connect(S);
+  const sid = S.client.transport && S.client.transport.sessionId;
+  ok(!!sid, 'the client has a session id (the stream belongs to it)', sid);
+  let r = await tool(S, null, 'studio_apps_open', { app: 'partcraft' });
+  r = await tool(S, null, 'studio_apps_open', { app: 'modelcraft' });
+  const names = await toolNames(S);
+  ok(names.includes('changes_watch') && names.includes('changes_since'), 'changes_watch and changes_since are listed', names.filter((n) => n.startsWith('changes')));
+  const mine = () => S.notices.filter((n) => (n.sessions || []).includes(sid)).map((n) => n.note);
+  const waitFor = async (fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = fn(); if (v) return v; await sleep(100); } return null; };
+  // a parameter in PartCraft
+  r = await tool(S, 'partcraft', 'design_make', { generator: 'bracket', force: 200, arm: 100, material: 'aluminium' });
+  const pn = await waitFor(() => mine().find((n) => n.params.app === 'partcraft' && n.params.kind === 'changed'));
+  ok(!!pn && n_ok(pn) && pn.method === 'notifications/cadcraft/changed', 'PartCraft: a change notice (app, kind changed, seq, at) reached the stream', pn);
+  // ModelCraft: add a box, then move it
+  r = await tool(S, 'modelcraft', 'box_add', { size: [1000, 1000, 1000], name: 'Chain box' });
+  const added = await waitFor(() => mine().find((n) => n.params.app === 'modelcraft' && n.params.kind === 'added'));
+  ok(!!added, 'ModelCraft: box_add gives an added notice', added);
+  const d = sc(await tool(S, 'modelcraft', 'model_describe'));
+  const id = ((d.instances || d.groups || [])[0] || {}).id;
+  r = await tool(S, 'modelcraft', 'instance_move', { id: id || 1, by: [500, 0, 0] });
+  const moved = await waitFor(() => mine().find((n) => n.params.app === 'modelcraft' && n.params.kind === 'changed' && (n.params.ids || []).length));
+  ok(!!moved && String(moved.params.ids[0]) === String(id || 1), 'ModelCraft: instance_move gives a changed notice with the moved id', moved);
+  // a drag: many moves, one final
+  const before = mine().length;
+  await [...S.pages.values()].find((x) => x.app === 'modelcraft').page.evaluate(async () => { const u = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/host\.js(\?|$)/.test(n)); const c = (await import(u)).getHost({ app: 'modelcraft' }).control; for (let i = 0; i < 30; i++) { c.changed('drag', { ids: [1] }); await new Promise((r) => setTimeout(r, 20)); } c.changed('drag', { ids: [1], final: true }); });
+  await waitFor(() => mine().some((n) => n.params.final === true));
+  await sleep(500);
+  const drags = mine().slice(before).filter((n) => n.params.kind === 'drag');
+  const finals = drags.filter((n) => n.params.final === true);
+  ok(finals.length === 1 && drags[drags.length - 1].params.final === true, 'a drag ends with exactly one final notice', drags.map((n) => n.params));
+  const gaps = drags.slice(1, -1).map((n, k) => Date.parse(n.params.at) - Date.parse(drags[k].params.at));
+  ok(drags.length >= 2 && drags.length < 31 && gaps.every((g) => g >= 240), 'drag notices are at least 250 ms apart: ' + drags.length + ' for 31 moves, smallest gap ' + Math.min(...gaps, 9999) + ' ms', gaps);
+  const seqs = mine().map((n) => n.params.seq);
+  ok(seqs.every((v, i) => i === 0 || v > seqs[i - 1]), 'seq only goes up', seqs);
+  // changes_since after "reconnecting": the first seq we saw is the cut
+  const cut = seqs[0];
+  r = await tool(S, null, 'changes_since', { seq: cut });
+  ok(!r.isError && sc(r).notices.length === seqs.length - 1 && sc(r).missed === false && sc(r).last === seqs[seqs.length - 1], 'changes_since gives what came after seq ' + cut + ' (' + (seqs.length - 1) + ' notices), missed false', { n: (sc(r).notices || []).length, last: sc(r).last });
+  // the filter
+  r = await tool(S, null, 'changes_watch', { kinds: ['saved'], apps: ['modelcraft'] });
+  ok(!r.isError && sc(r).kinds[0] === 'saved', 'changes_watch sets kinds saved, apps modelcraft', text(r).slice(0, 200));
+  const n0 = mine().length;
+  await tool(S, 'modelcraft', 'instance_move', { id: id || 1, by: [100, 0, 0] });
+  await sleep(1200);
+  ok(mine().length === n0, 'with the filter a changed notice is not sent', mine().slice(n0));
+  r = await tool(S, null, 'changes_since', { seq: seqs[seqs.length - 1] });
+  ok(!r.isError && sc(r).notices.length === 0, 'changes_since follows the same filter', text(r).slice(0, 200));
+  r = await tool(S, null, 'changes_watch', {});
+  ok(sc(r).kinds === 'all', 'changes_watch with nothing: everything again', text(r).slice(0, 120));
+  r = await tool(S, null, 'changes_since', { seq: 0 });
+  ok(!r.isError && sc(r).notices.length >= seqs.length && sc(r).missed === false, 'changes_since 0 returns what is kept', { n: (sc(r).notices || []).length });
+  r = await tool(S, null, 'changes_watch', { kinds: ['nonsense'] });
+  ok(r.isError, 'a kind that does not exist is refused', text(r).slice(0, 160));
+  await finish(S);
+}
+const n_ok = (n) => !!n.params && Number.isInteger(n.params.seq) && typeof n.params.at === 'string' && typeof n.params.app === 'string';
+const RUN = { changes: sChanges, gone: sGone, part: sPart, detail: sDetail, cad: sCad, markup: sMarkup, readonly: sReadOnly };
 try {
   const todo = WHICH === 'all' ? Object.keys(RUN) : WHICH.split(',');
   for (const k of todo) {

@@ -17,7 +17,7 @@
  * through the same IndexedDB handoff the apps use between themselves (handoff.js), for apps whose build accepts it.
  */
 import { t, has, init, locale } from '../assets/js/i18n.js';
-import { route, cleanAlways, knownExtensions, extOf } from './route.js';
+import { setLearned, typeList, route, cleanAlways, knownExtensions, extOf } from './route.js';
 import { openChannel, windowId } from './channel.js';
 import { Journal } from './undo-journal.js';   // 0.9 EG.77: one Undo across the windows
 import { putHandoff, newHandoffId } from './handoff.js';
@@ -26,6 +26,7 @@ import { createHost, recentStore, createControlRelay } from './host.js';
 import { wireJoin } from './live/hub-join.js';
 import { LIFETIMES, LINK_LIFETIME_KEY, linkLifetime, setLinkLifetime } from './live/view.js';
 import { newsFeed, newsDismissal, newer } from './news.js';
+import { formatsFeed } from './formats-feed.js';
 import { engineLabel, updateOutcome, updatesView, progressView } from './updates.js';
 import { avatarStore } from './avatar.js';
 import { mountConnectAi } from './connect-ai.js';
@@ -460,6 +461,7 @@ function wireAssistants() {
   if (!desk || !desk.control || typeof desk.control.onRequest !== 'function') return;
   if (headless) writeRules(localStorage, headless, APPS);   // before any app window starts: it reads its rule when it opens
   relay = createControlRelay({ channel, activityLog, packs: PACKS, headless,
+    notify: (note, sessions) => { try { Promise.resolve(desk.control.notice(note, sessions)).catch(() => {}); } catch { /* a shell before 0.14 has no change stream */ } },   // 0.14 MW.589: change notices to the open GET /mcp streams
     // headless: the assistant opens the apps itself (studio_apps_open); a normal run has no such tool (the person clicks the tile)
     openApp: headless ? openAppForAssistant : null,
     onDisconnect: (sid) => { assistSessions.delete(sid); desk.control.dropSession(sid).catch(() => {}); },
@@ -1007,6 +1009,12 @@ function startCloud() {
 // default; Settings › "Get news from getcadcraft.com" turns it off (nothing is asked of the site then).
 const feed = newsFeed();
 const newsOn = () => ls.get(LS.news) !== '0';
+// Formats learned between releases (formats-feed.js): the kept list is applied at start, the site is asked every three days, and only while news is on.
+const formats = formatsFeed({ apps: APPS, apply: setLearned });
+formats.useCached();
+const checkFormats = () => { if (newsOn() && !headless) formats.check(); };
+checkFormats();
+setInterval(checkFormats, 6 * 3600 * 1000);
 let studioVersion = null;
 // Dismissing the card (owner, 2026-10-15): × in its heading; it stays away until something is newer than what it showed —
 // a post published after the dismissal, a newer release, another build (new release notes) — or an update is ready to
@@ -1273,15 +1281,34 @@ function setSpace(v) {
   channel.post('theme.changed', { space: v });
 }
 
+// Settings › Opening files: every file type the suite opens, searchable, with the app each one opens in. A type that several apps open has a chooser
+// ("Ask each time" or an app); a type one app opens shows that app. A choice is saved at once and is the same "always use" the ask dialog saves.
+let typesFilter = '', typesAll = false;
 function renderSettingsTypes() {
   const box = $('[data-set-types]');
+  if (!box) return;
   const a = always();
-  const asks = Object.entries({ pdf: ['markupcraft', 'takeoffcraft'] }).filter(([, apps]) => apps.some((s) => APPS.includes(s)));
-  box.replaceChildren(...asks.map(([ext, apps]) => el('label', { class: 'studio-field' },
-    el('span', {}, t('settings.types.when', { ext: '.' + ext })),
-    el('select', { class: 'select-cc studio-select', 'data-always': ext, onchange: (e) => { const m = always(); if (e.target.value) m[ext] = e.target.value; else delete m[ext]; ls.set(LS.always, JSON.stringify(m)); } },
-      el('option', { value: '' }, t('settings.types.ask')),
-      ...apps.filter((s) => APPS.includes(s)).map((s) => el('option', { value: s, selected: a[ext] === s }, appName(s)))))));
+  const all = typeList(APPS);
+  const q = typesFilter.trim().toLowerCase().replace(/^\./, '');
+  const rows = all.filter((r) => (typesAll || r.apps.length > 1 || a[r.ext]) && (!q || r.ext.includes(q) || r.apps.some((s) => appName(s).toLowerCase().includes(q))));
+  const set = Object.keys(a).length;
+  const head = el('div', { class: 'studio-types-tools' },
+    el('input', { type: 'search', class: 'field-cc studio-types-q', value: typesFilter, placeholder: t('settings.types.search'), 'aria-label': t('settings.types.search'), 'data-types-q': true,
+      oninput: (e) => { typesFilter = e.target.value; renderSettingsTypes(); const i = $('[data-types-q]'); if (i) { i.focus(); i.setSelectionRange(typesFilter.length, typesFilter.length); } } }),
+    el('label', { class: 'studio-types-all' }, el('input', { type: 'checkbox', checked: typesAll, onchange: (e) => { typesAll = e.target.checked; renderSettingsTypes(); } }), el('span', {}, t('settings.types.all'))));
+  const list = rows.length
+    ? el('ul', { class: 'studio-types-list', role: 'list' }, ...rows.map((r) => el('li', { class: 'studio-types-row' },
+        el('span', { class: 'studio-types-ext' }, '.' + r.ext),
+        r.apps.length > 1
+          ? el('select', { class: 'select-cc studio-select', 'data-always': r.ext, 'aria-label': t('settings.types.when', { ext: '.' + r.ext }),
+              onchange: (e) => { const m = always(); if (e.target.value) m[r.ext] = e.target.value; else delete m[r.ext]; ls.set(LS.always, JSON.stringify(m)); renderSettingsTypes(); } },
+              el('option', { value: '' }, t('settings.types.ask')),
+              ...r.apps.map((s) => el('option', { value: s, selected: a[r.ext] === s }, appName(s))))
+          : el('span', { class: 'studio-types-one' }, appName(r.apps[0])))))
+    : el('p', { class: 'studio-hint' }, t('settings.types.none'));
+  box.replaceChildren(head, list, el('p', { class: 'studio-hint', role: 'status' }, t('settings.types.count', { n: rows.length, set })));
+  const f = $('[data-set-forget]');
+  if (f) f.disabled = !set;
 }
 
 // SD.2: set by wireSettings. openSettings(tab, section) opens Settings on that tab and Studio section; settingsSections({ name: bool })
@@ -1305,7 +1332,7 @@ function wireSettings() {
   renderSettingsTypes();
   const news = dlg.querySelector('[data-set-news]');
   news.checked = newsOn();
-  news.addEventListener('change', () => { ls.set(LS.news, news.checked ? null : '0'); if (!news.checked) feed.forget(); renderSiteNews({ force: news.checked }); });
+  news.addEventListener('change', () => { ls.set(LS.news, news.checked ? null : '0'); if (!news.checked) { feed.forget(); formats.forget(); } else checkFormats(); renderSiteNews({ force: news.checked }); });
   dlg.querySelector('[data-set-forget]').addEventListener('click', () => { ls.set(LS.always, null); renderSettingsTypes(); say(t('settings.types.forgot')); });
   wireLinkLifetime(dlg);
   wireInputFamily(dlg);
