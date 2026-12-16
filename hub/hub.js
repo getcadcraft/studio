@@ -40,6 +40,7 @@ import { createActivityLog } from './ai-activity.js';
 import { mountActivity } from './activity-card.js';
 import { PACKS } from '../assets/js/skill-packs.js';
 import { readFlags, writeRules, untilTaking } from './headless.js';   // no display: the shell's --headless flags (AGENTS-SPEC § 9f)
+import { createWhiteLabel } from './white-label.js';   // FX.1150: White Label, a paid licensed account's own name in the header
 import { createStudioAddons, sizeText } from './addons-studio.js';   // 0.14 SZ.5: Studio downloads the add-ons on the account's list
 
 const doc = document;
@@ -764,6 +765,8 @@ function addonsUi() {
   };
 }
 
+const company = createWhiteLabel({ desk, t });
+company.paint();
 async function refreshAccount() {
   if (!desk || !desk.account) return;
   const gen = ++acctGen;
@@ -776,6 +779,7 @@ async function refreshAccount() {
   if (acct.state !== 'signed_in') justSignedIn = false;
   acctRead = true;
   lastAcctRead = Date.now();
+  company.refresh(acct.state === 'signed_in');   // FX.1150: White Label follows the paid licensed account (answered by the site, never kept here)
   if (acct.state === 'signed_in') {
     try {
       const status = await client.status();

@@ -866,5 +866,18 @@
   "addons.failed": "{count} could not be downloaded. What is saved still works, and Studio tries again next time.",
   "addons.signin.line": "Sign in to get your add-ons.",
   "addons.waiting.line": "Some of your add-ons are still to download.",
-  "addons.waiting.go": "Download now"
+  "addons.waiting.go": "Download now",
+  "settings.company": "Company name",
+  "settings.company.label": "Name shown in the header",
+  "settings.company.help": "Shows your company name as the title of Studio and beside the app name in the header of all eight apps, for your company's own use. Plain text, up to 24 characters; it follows your account to every computer. On screen only: files, exports, plots and shared sessions do not change. About and licence screens keep CadCraft's name. Leave it empty for the standard header.",
+  "settings.company.needs": "A company name needs a paid license on your account. Without one the standard header shows.",
+  "settings.company.signin": "Sign in with an account that holds a paid license to set a company name. Signed out, the standard header shows.",
+  "settings.company.saved": "Saved to your account.",
+  "settings.company.cleared": "The standard header is back.",
+  "settings.company.failed": "That could not be saved right now.",
+  "settings.company.line": "Company name: {name}, set in your account.",
+  "settings.company.link": "Open your account",
+  "settings.whitelabel": "White Label",
+  "settings.whitelabel.line": "White Label: {name}, set in your account.",
+  "settings.whitelabel.link": "Open your account"
 }

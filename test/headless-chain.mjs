@@ -242,7 +242,7 @@ async function connect(S, name = 'headless-chain-test') {
   return S.client;
 }
 const pub = (key, local) => (local.startsWith(key + '_') ? local : key + '_' + local);
-const KEY = { cadcraft: 'cad', detailcraft: 'detail', partcraft: 'part', markupcraft: 'markup', modelcraft: 'model' };
+const KEY = { cadcraft: 'cad', detailcraft: 'detail', partcraft: 'part', markupcraft: 'markup', modelcraft: 'model', bimcraft: 'bim' };
 const text = (r) => (r && r.content ? r.content.map((c) => c.text || '').join(' ') : '');
 const sc = (r) => (r && r.structuredContent) || (() => { try { return JSON.parse(text(r)); } catch { return {}; } })();
 async function tool(S, app, local, a = {}) {
@@ -291,7 +291,7 @@ async function finish(S) {
   ok(S.dialogs.length === 0, S.name + ': the shell was asked for no dialog (open/save/folder)', S.dialogs);
   ok(S.requests.length === 0, S.name + ': nothing asked any host but the site (no news, no update check)', S.requests.slice(0, 5));
   // the lab's Library token (/api/library/connect-auto) is limited to 30 a hour per account; the shared test account used it up in a busy hour: a 429 there is the site's limit, not the chain
-  const real = S.problems.filter((x, i, all) => !/api\/library\/connect-auto/.test(x) && !(/status of 429/.test(x) && all.some((y) => /^429 .*api\/library\/connect-auto/.test(y))));
+  const real = S.problems.filter((x, i, all) => !/api\/library\/connect-auto/.test(x) && !/^429 .*api\/account\/library-session/.test(x) && !(/status of 429/.test(x) && all.some((y) => /^429 .*api\/library\/connect-auto/.test(y))));
   if (real.length < S.problems.length) console.log('  (ignored: the lab\'s Library token answered 429, the account\'s hourly limit)');
   ok(real.length === 0, S.name + ': no console errors', real.slice(0, 4));
   clearInterval(S.sampler);
@@ -500,9 +500,9 @@ async function sGone() {
 }
 
 async function sChanges() {
-  const S = await startStudio('changes', { allow: ALL, apps: ['partcraft', 'modelcraft'] });
+  const S = await startStudio('changes', { allow: ALL, apps: ['partcraft', 'modelcraft', 'cadcraft', 'bimcraft'] });
   section('MW.589: change notices on the open stream, the filter, and changes_since');
-  await checkStart(S, ['partcraft', 'modelcraft']);
+  await checkStart(S, ['partcraft', 'modelcraft', 'cadcraft', 'bimcraft']);
   await connect(S);
   const sid = S.client.transport && S.client.transport.sessionId;
   ok(!!sid, 'the client has a session id (the stream belongs to it)', sid);
@@ -556,6 +556,70 @@ async function sChanges() {
   ok(!r.isError && sc(r).notices.length >= seqs.length && sc(r).missed === false, 'changes_since 0 returns what is kept', { n: (sc(r).notices || []).length });
   r = await tool(S, null, 'changes_watch', { kinds: ['nonsense'] });
   ok(r.isError, 'a kind that does not exist is refused', text(r).slice(0, 160));
+  // the person's own selection and drags (shell-mount-core.js watchChanges). The test clicks nothing: the app's selection is set in the page and the
+  // gesture is untrusted pointer events on the page body, with the file really changed (by a tool) while the button is down.
+  const pageOf = (app) => [...S.pages.values()].find((x) => x.app === app).page;
+  const since = (n, app, kind) => mine().slice(n).filter((x) => x.params.app === app && x.params.kind === kind);
+  const gesture = async (app, edit) => {
+    const n = mine().length, p = pageOf(app);
+    const ev = (type, x, buttons) => p.evaluate(([type, x, buttons]) => { document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, button: type === 'pointermove' ? -1 : 0, buttons, clientX: x, clientY: 100 })); }, [type, x, buttons]);
+    await ev('pointerdown', 100, 1); await ev('pointermove', 130, 1);
+    const res = await edit();
+    await ev('pointermove', 160, 1); await ev('pointerup', 160, 0);
+    await waitFor(() => since(n, app, 'drag').some((x) => x.params.final === true)); await sleep(1800);
+    const all = since(n, app, 'drag'), finals = all.filter((x) => x.params.final === true);
+    ok(!res.isError && finals.length === 1 && all[all.length - 1] === finals[0], app + ': a drag that changes the file gives one final drag notice', { res: res.isError ? text(res).slice(0, 200) : 'ok', drags: all.map((x) => x.params) });
+    return finals[0];
+  };
+  const idle = async (app) => {
+    const n = mine().length, p = pageOf(app);
+    for (const [type, x] of [['pointerdown', 100], ['pointermove', 160], ['pointerup', 160]]) await p.evaluate(([type, x]) => { document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 8, button: 0, clientX: x, clientY: 100 })); }, [type, x]);
+    await sleep(2500);
+    ok(since(n, app, 'drag').length === 0, app + ': a drag that changes nothing (a pan) gives no drag notice', since(n, app, 'drag').map((x) => x.params));
+  };
+  const selects = async (app, doIt, want) => {
+    const n = mine().length;
+    await doIt(pageOf(app));
+    await waitFor(() => since(n, app, 'selection').length); await sleep(700);
+    const got = since(n, app, 'selection');
+    ok(got.length === 1 && (got[0].params.ids || []).length === 1 && (want === undefined || String(got[0].params.ids[0]) === String(want)), app + ': selecting an object gives one selection notice with its id', { want, got: got.map((x) => x.params) });
+  };
+  // CadCraft
+  await tool(S, null, 'studio_apps_open', { app: 'cadcraft' });
+  r = await tool(S, 'cadcraft', 'command_run', { input: ['LINE', '0,0', '120,0', ''] });
+  const line = (((sc(await tool(S, 'cadcraft', 'objects_list', { limit: 5 })) || {}).objects || [])[0] || {}).id;
+  await sleep(1500);
+  await selects('cadcraft', (p) => p.evaluate((id) => window.cadcraft.host.setSelection(new Set([id])), Number(line)), line);
+  await idle('cadcraft');
+  await gesture('cadcraft', () => tool(S, 'cadcraft', 'command_run', { input: ['LINE', '0,50', '100,50', ''] }));
+  // BimCraft
+  await tool(S, null, 'studio_apps_open', { app: 'bimcraft' });
+  // a new building (BimCraft's edit tools need a model): the page's own New dialog, filled and confirmed by script (untrusted, so not a person's click)
+  await waitFor(async () => false, 100);
+  await pageOf('bimcraft').waitForSelector('[data-empty] [data-new]', { timeout: 90000 });
+  await pageOf('bimcraft').evaluate(() => document.querySelector('[data-empty] [data-new]').click());
+  await pageOf('bimcraft').waitForSelector('dialog.bc-new', { timeout: 30000 });
+  await pageOf('bimcraft').evaluate(() => { document.querySelector('[data-new-name]').value = 'Chain'; document.querySelector('[data-new-ok]').click(); });
+  await pageOf('bimcraft').waitForSelector('[data-plan-wrap]:not([hidden])', { timeout: 90000 });
+  await sleep(2500);
+  // BimCraft keeps "Allow assistants" in its own settings, which the headless start does not write: turned on here through the app's own control object
+  await pageOf('bimcraft').evaluate(() => window.bimcraftControl.configure({ enabled: true, groups: ['read', 'edit', 'save', 'export'] }));
+  await sleep(1500);
+  const bimTools = (await toolNames(S)).filter((n) => n.startsWith('bim_'));
+  if (VERBOSE || !bimTools.includes('bim_walls_add')) console.log('  bim tools listed: ' + bimTools.length + ' ' + bimTools.slice(0, 8).join(' ') + ' | windows ' + JSON.stringify((sc(await tool(S, null, 'studio_windows_list')) || {}).windows?.map((w) => [w.app, w.assistants, w.tools])));
+  r = await tool(S, 'bimcraft', 'walls_add', { points: [[0, 0], [4000, 0]] });
+  ok(!r.isError, 'BimCraft: walls_add', text(r).slice(0, 300));
+  await sleep(1500);
+  const wall = (((sc(await tool(S, 'bimcraft', 'walls_list')) || {}).walls || [])[0] || {});
+  const guid = wall.guid || wall.id;
+  await selects('bimcraft', async (p) => { await tool(S, 'bimcraft', 'selection_set', { guids: [guid] }); await p.evaluate(() => document.body.click()); }, guid);
+  await idle('bimcraft');
+  await gesture('bimcraft', () => tool(S, 'bimcraft', 'walls_add', { points: [[0, 3000], [4000, 3000]] }));
+  // PartCraft (the bracket made above)
+  await selects('partcraft', (p) => p.evaluate(() => { for (const n of document.querySelectorAll('.pc-node')) { n.click(); if (window.partcraft.sel?.kind === 'feature') return; } }));
+  await idle('partcraft');
+  const num = ((sc(await tool(S, 'partcraft', 'params_list')) || {}).numbers || []).find((x) => x.value > 0 && !x.equation) || {};
+  await gesture('partcraft', () => tool(S, 'partcraft', 'param_set', { name: num.key, value: Math.round(num.value * 1.2 * 100) / 100 }));
   await finish(S);
 }
 const n_ok = (n) => !!n.params && Number.isInteger(n.params.seq) && typeof n.params.at === 'string' && typeof n.params.app === 'string';

@@ -315,7 +315,7 @@ function suitePage(slug, html, isShared) {
 
 // ------------------------------------------------------------------ the hub
 
-const HUB_FILES = ['hub.js', 'hub.css', 'route.js', 'routes.gen.js', 'formats-feed.js', 'channel.js', 'handoff.js', 'cloud.js', 'news.js', 'updates.js', 'avatar.js', 'window.js', 'connect-ai.js', 'drag.js', 'window-drag.js', 'machines.js', 'machines-ui.js', 'hosted.js', 'standards-card.js', 'activity-card.js', 'ask-key-card.js', 'ask-engine.js', 'undo-journal.js', 'headless.js'];
+const HUB_FILES = ['hub.js', 'hub.css', 'route.js', 'routes.gen.js', 'formats-feed.js', 'channel.js', 'handoff.js', 'cloud.js', 'news.js', 'updates.js', 'avatar.js', 'window.js', 'connect-ai.js', 'drag.js', 'window-drag.js', 'machines.js', 'machines-ui.js', 'hosted.js', 'standards-card.js', 'activity-card.js', 'ask-key-card.js', 'ask-engine.js', 'undo-journal.js', 'headless.js', 'white-label.js'];
 // Owner 2026-12-11: which app opens which file comes from the /formats list, read at build time (hub/routes.gen.js).
 { const g = spawnSync(process.execPath, [path.join(STUDIO, 'tools/gen-routes.mjs')], { encoding: 'utf8' }); if (g.status !== 0) { console.error(g.stdout + g.stderr); process.exit(1); } }
 for (const f of HUB_FILES) copy(path.join(STUDIO, 'hub', f), path.join(DEST, 'hub', f));

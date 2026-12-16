@@ -419,3 +419,9 @@ textarea[data-standards-text]:focus-visible { outline: var(--pen-3, 2px) solid v
 .studio-types-row:last-child { border-bottom: 0; }
 .studio-types-ext { font-weight: 600; overflow-wrap: anywhere; }
 .studio-types-one { opacity: .75; }
+
+/* FX.1150: White Label: the company name as the Studio title, "CadCraft Studio" kept beside it, small; the name shortens with an ellipsis and never pushes the bar's buttons off */
+.studio-name[data-wl] { display: flex; align-items: baseline; gap: .5rem; min-width: 0; max-width: min(28rem, 46vw); }
+.studio-name-co { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-name-sub { flex: none; font-size: .6em; font-weight: 400; font-stretch: 100%; opacity: .75; white-space: nowrap; }
+@media (max-width: 40rem) { .studio-name[data-wl] .studio-name-sub { display: none; } .studio-name[data-wl] { max-width: 40vw; } }

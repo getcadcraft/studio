@@ -68,6 +68,12 @@ copy(edition_shell_src($pub, $build, 'core/components/app-settings.inc') ?? $fai
     // Unification close-out 2026-12-08: the stylesheet's source on the website moved (edition_shell_src() in the site's devshell/edition.php)
     copy(edition_shell_src($pub, $build, 'assets/css/app-splash.css') ?? $fail('the shared stylesheet app-splash.css is missing on the website'), "$stage/devshell/site/assets/css/app-splash.css");
 }
+@mkdir("$stage/devshell/site/assets/js", 0775, true);
+if (is_file("$ed/assets/js/app-launch.js")) copy("$ed/assets/js/app-launch.js", "$stage/devshell/site/assets/js/app-launch.js");   // FX.901: render.php lists it only when this build has the file
+foreach (['app-about', 'app-newhere'] as $__part) {   // FX.901: the About dialog and the tour card (as the site's devshell/edition.php)
+    $__from = edition_shell_src($pub, $build, "core/components/$__part.inc");
+    if ($__from !== null) copy($__from, "$stage/devshell/site/core/components/$__part.inc");
+}
 copy("$pub/core/classes/Lang.php", "$stage/devshell/site/core/classes/Lang.php");
 $copyTree("$pub/assets/lang/shell", "$stage/devshell/site/assets/lang/shell");
 // Unification close-out 2026-12-08 (as the site's devshell/pack.php): the layouts' source on the website moved. A dev build's are in

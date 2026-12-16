@@ -7,7 +7,8 @@
  *
  * The website is the master. This renders its page for the same app and build (app-shell.inc) and compares the things that
  * decide how the app looks and behaves: the <body> classes, the shell's scripts and stylesheets (and the stylesheets' order),
- * the cc-* data blocks, the Settings dialog's switches and the interface layouts. Anything the website has and the packaged
+ * the cc-* data blocks, the Settings dialog's switches, the interface layouts and the page's PARTS (FX.901: the About dialog and the first-time
+ * tour card, by the hooks their scripts find them with). Anything the website has and the packaged
  * page lacks fails (exit 1), unless it is listed in $siteOnly below WITH the reason. suite.mjs runs it for every app.
  */
 declare(strict_types=1);
@@ -29,6 +30,10 @@ $siteOnly = [
         'cc-pen'      => 'a website .env switch (PEN_SHARED), lab only',
     ],
     'body' => [], 'style' => [], 'dialog' => [], 'layout' => [],
+    'part' => [
+        'about:data-about-excerpt'      => 'the model excerpt goes to the website\'s intake (RevitShare, a website .env setting); an edition has no such server',
+        'about:data-about-excerpt-view' => 'as data-about-excerpt',
+    ],
 ];
 
 $_SERVER += ['REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'getcadcraft.com', 'HTTPS' => 'on', 'REMOTE_ADDR' => '127.0.0.1'];
@@ -61,9 +66,22 @@ function facts(string $html): array
     preg_match_all('#<script type="application/json" id="(cc-[a-z0-9-]+)"#', $html, $data);
     preg_match('#<dialog\b[^>]*\bdata-app-settings\b[^>]*>#', $html, $dlg);
     preg_match_all('/\sdata-[a-z0-9-]+/', $dlg[0] ?? '', $attrs);
+    // FX.901 page parts: the hooks (data-about…, data-newhere…) inside the About dialog and the tour card, and the two elements themselves.
+    $parts = [];
+    if (preg_match('#<dialog\b[^>]*\bdata-about\b[^>]*>(.*?)</dialog>#s', $html, $ab)) {
+        $parts[] = 'about-dialog';
+        preg_match_all('/\sdata-(?:about|shell-about)[a-z0-9-]*/', $ab[0], $h);
+        foreach ($h[0] as $x) $parts[] = 'about:' . trim($x);
+    }
+    if (preg_match('#<aside\b[^>]*\bdata-newhere\b[^>]*>(.*?)</aside>#s', $html, $nh)) {
+        $parts[] = 'tour-card';
+        preg_match_all('/\sdata-newhere[a-z0-9-]*/', $nh[0], $h);
+        foreach ($h[0] as $x) $parts[] = 'tour:' . trim($x);
+    }
+    if (strpos($html, 'data-newhere-ring') !== false) $parts[] = 'tour-ring';
     $layouts = [];
     if (preg_match('#<script type="application/json" id="cc-workspace">(.*?)</script>#s', $html, $w)) $layouts = json_decode($w[1], true)['layouts'] ?? [];
-    return ['body' => preg_split('/\s+/', trim($b[1] ?? '')) ?: [], 'script' => $js[1], 'style' => $css[1], 'data' => $data[1], 'dialog' => array_map('trim', $attrs[0]), 'layout' => $layouts];
+    return ['body' => preg_split('/\s+/', trim($b[1] ?? '')) ?: [], 'script' => $js[1], 'style' => $css[1], 'data' => $data[1], 'dialog' => array_map('trim', $attrs[0]), 'layout' => $layouts, 'part' => array_values(array_unique($parts))];
 }
 
 $a = facts($web);
