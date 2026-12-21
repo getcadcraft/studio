@@ -26,6 +26,10 @@ export const ALLOW = [
     why: '0.15.1: ModelCraft bundles the point cloud add-on, whose own way of naming these two libraries the packer does not know, so ModelCraft keeps its copies (about 0.6 MB); teaching vendor-share.mjs that form removes them' },
   { files: /^apps\/[^/]+\/assets\/apps\/[^/]+\/[^/]+\/(?:addons\/pointcloud\/app\/)?crs-db\.json$/,
     why: 'the coordinate-system table is app data each app reads from its own build folder (not a third-party library); a candidate for the shared shell later' },
+  { files: /^(?:apps\/[^/]+\/assets\/apps\/[^/]+\/[^/]+|hub)\/host\.js$/,
+    why: '0.16: host.js (the host adapter) grew past 256 KB; every app build carries a byte-identical copy by design (tools/shell/sync.mjs) and loads it from its own build folder; sharing it is a change to how every app names it' },
+  { files: /^(?:apps\/partcraft\/)?assets\/vendor\/smlib\/1\.0\.2\/smlib\.wasm$/,
+    why: '0.16: PartCraft\'s kernel host names smlib 1.0.2-heal (the lab build with the repair call), a version the packer does not share, so PartCraft keeps its own folder while the shared set holds 1.0.2 (the same wasm bytes, 4.5 MB); the next cut points PartCraft at one version' },
   { files: /^apps\/[^/]+\/assets\/apps\/[^/]+\/[^/]+\/addons\/[^/]+\/lang\/[^/]+\.json$/,
     why: 'a bundled add-on is copied whole into each app that bundles it, and loads its language files from its own folder; where every app\'s strings are the same the files match (0.14.2: the dome add-on, 10 languages in two or three apps; fr.json just over 256 KB). A candidate for one shared add-on folder later' },
 ];
