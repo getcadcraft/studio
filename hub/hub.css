@@ -425,3 +425,10 @@ textarea[data-standards-text]:focus-visible { outline: var(--pen-3, 2px) solid v
 .studio-name-co { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-name-sub { flex: none; font-size: .6em; font-weight: 400; font-stretch: 100%; opacity: .75; white-space: nowrap; }
 @media (max-width: 40rem) { .studio-name[data-wl] .studio-name-sub { display: none; } .studio-name[data-wl] { max-width: 40vw; } }
+
+/* Firm and team standards: the caret sits on the right (closed points right, open points down). */
+[data-standards] summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; list-style: none; cursor: pointer; }
+[data-standards] summary::-webkit-details-marker { display: none; }
+[data-standards] summary::after { content: "\25B8"; }
+[data-standards] details[open] > summary::after { content: "\25BE"; }
+[dir="rtl"] [data-standards] details:not([open]) > summary::after { content: "\25C2"; }

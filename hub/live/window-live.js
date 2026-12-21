@@ -223,6 +223,7 @@ export async function startLive({ doc = document, win = window, desk = win.cadcr
       st.codeNote = T('window.live.code.gone.' + (['used', 'expired', 'stopped', 'wrong-tries'].includes(b.reason) ? b.reason : 'other'));
       render();
     });
+    c.on('addons', () => render());   // FX.1331: the host's switch for add-ons
     c.on('limit', (l) => {
       if (st.mode !== 'host') return;
       st.limitAsk = false;
@@ -795,6 +796,14 @@ export async function startLive({ doc = document, win = window, desk = win.cadcr
     return kids;
   }
 
+  /** FX.1331: whether add-ons may use this session (the host's switch; a server without it shows nothing). */
+  function addonsLine(c) {
+    if (st.mode !== 'host' || !c.addons) return null;
+    const box = el('input', { type: 'checkbox', id: 'sl-addons', 'data-live-addons': true, checked: c.addons.on || null, onchange: (ev) => c.setAddons(ev.target.checked) });
+    return el('div', {}, el('label', { class: 'sl-check', for: 'sl-addons' }, box, ' ', T('window.live.addons')),
+      el('p', { class: 'sl-hint' }, T('window.live.addons.hint')));
+  }
+
   /** LV.18: someone's assistant asks to work in the session (approved separately from its person). */
   function assistantCard(c, k) {
     const who = k.assistant.ofName || T('window.live.noname');
@@ -817,6 +826,7 @@ export async function startLive({ doc = document, win = window, desk = win.cadcr
     return el('section', { class: 'sl-sec' },
       el('h3', { class: 'sl-h3' }, icon('people'), ' ', T('window.live.people.title', { n: people.length })),
       limitLine(c),
+      addonsLine(c),
       el('ul', { class: 'sl-people', 'data-live-people': true }, ...rows.map((r) => (r.of ? helperRow(c, r, rows) : el('li', { class: 'sl-person' + (r.state === 'gone' ? ' is-gone' : ''), 'data-live-person': r.c },
         avatar(r.c, r.name),
         el('span', { class: 'sl-person-name' }, r.name || T('window.live.noname'), ' ', tick(r.c), r.self ? el('span', { class: 'sl-muted' }, ' ' + T('window.live.people.you')) : null),

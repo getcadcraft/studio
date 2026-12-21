@@ -89,7 +89,8 @@ const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).f
   return e.isDirectory() ? walk(p, base) : [path.relative(base, p).split(path.sep).join('/')];
 });
 const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
-const copyDir = (from, to) => { for (const r of walk(from)) copy(path.join(from, r), path.join(to, r)); };
+const SCRATCH = /(^|\/)[^/]*\.tmp(-[^/]*)?$|(^|\/)\.DS_Store$/;   // FX.1058: scratch files (*.tmp, *.tmp-unused, *.tmp-check ...) never ship
+const copyDir = (from, to) => { for (const r of walk(from)) { if (SCRATCH.test(r)) continue; copy(path.join(from, r), path.join(to, r)); } };
 const jsonEmbed = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/'/g, '\\u0027');
 
 // ------------------------------------------------------------------ the lineup and the editions
@@ -216,6 +217,7 @@ for (const slug of INCLUDED) {
   // Files: the build, its local libraries, its notices; shared files once at the root.
   for (const r of walk(ed)) {
     if (/^(index\.html|sw\.js|\.htaccess|web\.config|INSTALL\.md|README\.md|\.edition-notes\.json)$/.test(r)) continue;
+    if (SCRATCH.test(r)) continue;   // FX.1058
     const from = path.join(ed, r);
     if (isSharable(r) && !conflict.has(r) && !keepLocal(r)) { if (!exists(path.join(DEST, r))) copy(from, path.join(DEST, r)); continue; }
     copy(from, path.join(appDir, r));
@@ -502,6 +504,7 @@ for (const page of ['index.html', ...INCLUDED.map((s) => `apps/${s}/index.html`)
   // an import map's KEYS stay absolute on purpose (the apps' layout adapters import '/assets/js/app-workspace-input.js'); only keys are skipped
   if (/(?:src|href)="\/(?!\/)|"\/assets\//.test(html.replace(/"\/assets\/[^"]*"\s*:/g, '"":'))) problems.push(`${page}: an absolute URL`);
 }
+for (const r of walk(DEST)) if (/\.tmp(-[^/]*)?$/.test(r)) problems.push(`${r}: a scratch file (*.tmp-*) in the suite`);   // FX.1058 pack check
 for (const a of suiteApps) for (const u of a.offline) if (!exists(path.join(DEST, u))) problems.push(`offline list of ${a.slug}: ${u} missing`);
 // 0.14 Studio size (SZ.6): every reference the packer moved to the shared root points at a folder that is there; and no file of 256 KB or more is stored twice (pack/dupcheck.mjs, short allow-list).
 for (const x of vendorRefsToCheck) if (!exists(path.join(DEST, 'assets/vendor', x.lib, x.ver))) problems.push(`${x.slug}: ${x.file} points at assets/vendor/${x.lib}/${x.ver}/ at the suite root, which is not there`);

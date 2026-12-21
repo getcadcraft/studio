@@ -32,7 +32,7 @@ import { avatarStore } from './avatar.js';
 import { mountConnectAi } from './connect-ai.js';
 import { mountHosted } from './hosted.js';
 import { machinesSettings } from './machines-ui.js';
-import { mountStandards, standardsStore } from './standards-card.js';
+import { mountStandards, effectiveStandards } from './standards-card.js';
 import { mountAskKey, serveAsk } from './ask-key-card.js';   // AC.11: your own model
 import { standardsText } from './ai-standards.js';
 import { mountPacks } from './packs.mjs';
@@ -451,7 +451,7 @@ async function focusWindow(w) {
 /** The shell runs the server (127.0.0.1, token, AGENTS-SPEC §6.2); the hub relays each message to the app windows
  *  (host.js createControlRelay) and keeps the server on only while a window takes assistants. Desktop only. */
 let relay = null;
-const standardsKept = standardsStore();
+let standardsCard = null;   // Settings › Studio › Firm standards; reads the team's file at start and when it opens (MW.986)
 const assistSessions = new Set();     // sessions the relay has seen this run (for "Disconnect all")
 let assistShow = false;
 let assistQueue = Promise.resolve();
@@ -467,7 +467,7 @@ function wireAssistants() {
     openApp: headless ? openAppForAssistant : null,
     onDisconnect: (sid) => { assistSessions.delete(sid); desk.control.dropSession(sid).catch(() => {}); },
     // skill packs, prompt starters and the firm's standards (AC.14): read from the kept file on every call, so an edit applies at once
-    mount: (d, o) => mountPacks(d, { packs: PACKS, enabled: o.enabled, standards: { get: () => standardsKept.get(), text: standardsText }, more: o.more }) });   // AC.21: o.more = cadcraft://capabilities
+    mount: (d, o) => mountPacks(d, { packs: PACKS, enabled: o.enabled, standards: { get: () => effectiveStandards(), text: standardsText }, more: o.more }) });   // AC.21: o.more = cadcraft://capabilities
   desk.control.onRequest((message, session, reply, progress) => {
     if (session && session.id) assistSessions.add(session.id);
     const s = session || {};
@@ -475,10 +475,22 @@ function wireAssistants() {
     relay.handle(message, s).then(reply, () => reply(message && message.id !== undefined
       ? { jsonrpc: '2.0', id: message.id, error: { code: -32603, message: 'Studio could not pass this on.' } } : null));
   });
+  // the copy button beside an app's assistant light: the settings go only to a window that takes assistants, and only when it asks
+  channel.on('control.settings.ask', async (data, env) => {
+    if (!data || typeof data.rid !== 'string' || data.rid.length > 64 || !env) return;
+    let st = {};
+    if (relay.windows().some((w) => w.window === env.from && w.enabled)) { try { st = await desk.control.server(); } catch { st = {}; } }
+    channel.post('control.settings', { rid: data.rid, text: st.running && st.token ? clientSettings(st) : '' }, env.from);
+  });
   const later = () => setTimeout(syncAssist, 0);   // after the relay has read the same message
   channel.on('control.status', (data, env) => setTimeout(() => syncAssist(env && env.from), 0));   // FX.461: the window that spoke is told the server's real state
   channel.on('bye', later);
   syncAssist();
+}
+
+/** The block an assistant's settings take to reach the running server. */
+function clientSettings(st) {
+  return JSON.stringify({ mcpServers: { cadcraft: { type: 'http', url: st.url, headers: { Authorization: 'Bearer ' + st.token } } } }, null, 2);
 }
 
 /** Start the server while some window takes assistants, stop it when none does; then redraw the card. */
@@ -546,7 +558,7 @@ async function renderAssist(to) {
     return;
   }
   const mask = (s) => (assistShow ? s : s.split(st.token).join('•'.repeat(16)));
-  const json = JSON.stringify({ mcpServers: { cadcraft: { type: 'http', url: st.url, headers: { Authorization: 'Bearer ' + st.token } } } }, null, 2);
+  const json = clientSettings(st);
   const copy = (text, label) => el('button', { type: 'button', class: 'studio-btn studio-btn-sm studio-btn-line', onclick: async () => {
     try { await navigator.clipboard.writeText(text); say(t('assist.copied', { what: label })); } catch { say(t('assist.copyfailed'), 'error'); }
   } }, icon('clipboard'), ' ', t('assist.copy'));
@@ -779,19 +791,23 @@ async function refreshAccount() {
   if (acct.state !== 'signed_in') justSignedIn = false;
   acctRead = true;
   lastAcctRead = Date.now();
+  if (standardsCard) standardsCard.account(acct);   // MW.986: the team's standards follow the sign-in (not awaited: the card draws itself)
   company.refresh(acct.state === 'signed_in');   // FX.1150: White Label follows the paid licensed account (answered by the site, never kept here)
   if (acct.state === 'signed_in') {
     try {
-      const status = await client.status();
+      // FX.1342 (s-3021): an account without cloud saving is refused here (403 sync_closed). It is still signed in: the card is made from
+      // /api/v1/me and says cloud saving is closed, instead of asking to sign in again.
+      let closed = null, status = null;
+      try { status = await client.status(); } catch (e) { if (!e || e.code !== 'sync_closed') throw e; closed = e; }
       // /api/v1/me: the picture (SI.7: whether there is one and when it changed; the bytes come once per change) and the
       // team slugs for the website links (SI.6). Without it the card still shows, links fall back to /account.
       let me = null;
       try { me = await client.me(); } catch { /* offline or refused: the kept picture */ }
-      model = cardModel(status, { workspace: ls.get(LS.ws), me });
+      model = cardModel(closed ? { user: (me && me.user) || acct.user, workspaces: [] } : status, { workspace: ls.get(LS.ws), me });
       try { avatarNow = me && me.user ? await avatars.refresh(me.user.avatar || null) : avatars.cached(); } catch { avatarNow = avatars.cached(); }
       if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = null; }   // made again from the current bytes
-      lastError = null;
-      queue.resume();
+      lastError = closed;
+      if (!closed) queue.resume();
       if (model && model.workspace && model.workspace.open) {
         const r = await client.drawings(model.workspace.uuid);
         cloudList = r.drawings;
@@ -800,6 +816,8 @@ async function refreshAccount() {
     } catch (e) {
       lastError = e;
       if (e instanceof CloudError && SIGN_IN_AGAIN.has(e.code)) { model = null; cloudList = null; }
+      // FX.1342: whatever else failed (no network, the site busy), the shell is signed in: never show the signed-out card for that
+      else if (!model && acct.user) model = cardModel({ user: acct.user, workspaces: [] });
     }
   } else { model = null; cloudList = null; if (avatars) avatars.forget(); avatarNow = { big: null, small: null }; if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = null; } }
   if (gen !== acctGen) return;
@@ -849,7 +867,9 @@ async function renderAccount() {
     }
     kids.push(el('div', { class: 'studio-who' }, avatarEl(model.user, 'lg'),
       el('div', {}, el('strong', { 'data-who-name': true }, model.user.name || model.user.email), model.user.name ? el('div', { class: 'studio-muted' }, model.user.email) : null)));
+    // FX.1342: with no workspace read, no license or storage is claimed
     kids.push(el('dl', { class: 'studio-dl' },
+      ...(!w ? [] : [
       el('dt', {}, t('account.workspace')), el('dd', {}, model.workspaces.length > 1
         ? el('select', { class: 'select-cc studio-select', 'aria-label': t('account.workspace'), onchange: (ev) => { ls.set(LS.ws, ev.target.value); refreshAccount(); } },
           ...model.workspaces.map((x) => el('option', { value: x.uuid, selected: w && x.uuid === w.uuid }, x.name)))
@@ -857,6 +877,7 @@ async function renderAccount() {
       el('dt', {}, t('account.license')), el('dd', {}, w && w.apps.length ? w.apps.map(appName).join(', ') : t('account.community')),
       el('dt', {}, t('account.storage')), el('dd', {}, w && w.quota ? t('account.storage.used', { used: w.used, quota: w.quota }) : t('account.storage.none'),
         w && w.fraction !== null ? el('span', { class: 'studio-meter', role: 'img', 'aria-label': t('account.storage.used', { used: w.used, quota: w.quota }) }, el('span', { style: 'width:' + Math.round(w.fraction * 100) + '%' })) : null),
+      ]),
       el('dt', {}, t('account.sync')), el('dd', { 'data-sync-state': true }, syncText(q, w))));
     if (q.conflict || q.failed) kids.push(queueList());
     // SI.6: the account, teams and billing live on the website; Studio links there (system browser) and never shows them.
@@ -934,6 +955,7 @@ function renderBarAvatar() {
 function syncText(q, w) {
   if (lastError && lastError.code === 'sync_closed') return t('cloud.err.closed');
   if (w && !w.open) return t('sync.closed.workspace');
+  if (!w && lastError && lastError.code !== 'offline') return t('account.unread');
   if (!navigator.onLine || (lastError && lastError.code === 'offline')) return q.waiting ? t('sync.offline.waiting', { n: q.waiting }) : t('sync.offline');
   if (q.conflict) return t('sync.conflicts', { n: q.conflict });
   if (q.failed) return t('sync.failed', { n: q.failed });
@@ -1365,6 +1387,7 @@ function wireSettings() {
     secBtns.forEach((b) => { const on = b.dataset.setSec === want; if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (on && focus) b.focus(); });
     secPanes.forEach((pn) => { pn.hidden = pn.dataset.setSecpane !== want; });
     try { sessionStorage.setItem('cc-hub-settings-sec', want); } catch { /* none */ }
+    if (want === 'standards') queueMicrotask(() => { if (dlg.open && standardsCard) standardsCard.opened(); });
     return want;
   };
   secBtns.forEach((b, i) => {
@@ -1562,8 +1585,11 @@ for (const d of document.querySelectorAll('details[data-collapse]')) {
 }
 { const ac = mountActivity({ box: $('[data-activity]'), log: activityLog, t, el }); ac.render(); }   // AC.13: what the assistants did
 if (desk && desk.ask) { const box = $('[data-askkey]'); box.hidden = false; mountAskKey({ box: $('[data-askkey-body]'), desk, t, el, say }).render(); serveAsk({ channel, desk }); }   // AC.11: the key in the credential store, the Ask box on it
-{ const sc = mountStandards({ box: $('[data-standards]'), t, el, say }); sc.render(); }   // AC.14: the firm's house rules, for every AI
-if (desk && desk.connect) { const ca = mountConnectAi({ box: $('[data-connectai]'), desk, relay, t, el, say }); ca.render(); channel.on('control.status', () => setTimeout(() => assistQueue.then(ca.render), 0));
+standardsCard = mountStandards({ box: $('[data-standards]'), t, el, say, request: desk && desk.account && desk.cloud ? desk.cloud.request : null });   // AC.14: the firm's house rules, for every AI
+standardsCard.render();
+if (headless && desk && desk.account) desk.account.status().then((a) => standardsCard.account(a)).catch(() => {});   // no display still reads the team file (MW.986)
+if (desk && desk.connect) { const ca = mountConnectAi({ box: $('[data-connectai]'), desk, relay, t, el, say, saved: () => savedOn().map(appName) }); ca.render(); channel.on('control.status', () => setTimeout(() => assistQueue.then(ca.render), 0));
+  channel.on('bye', () => setTimeout(() => assistQueue.then(ca.render), 0));   // FX.1342: the last app window closed: say so
   // AC.3: the hosted connector, through the shell's proxy (the device token never reaches this page)
   const hbox = $('[data-hosted]');
   if (desk.cloud && hbox) { hbox.hidden = false; const hc = mountHosted({ box: hbox, desk, relay, t, el, say }); hc.render(); }

@@ -67,7 +67,7 @@ export function studioEngine({ studio = globalThis.cadcraftStudio, desk = null, 
   // the key never reaches this window: has() / set() / delete() are the hub card's job, and a call without a key answers 'no_key'
   const keystore = { async has() { return true; }, async set() { throw new Error('The key is set in Studio, in Your own AI model.'); }, async delete() {}, async _get() { return null; } };
   const eng = createByok({ settings, ledger, keystore, transport: viaHub ? channelTransport(studio) : nativeTransport(desk), ...(now ? { now } : {}) });
-  return { name, kind: 'byok', ask: (o) => eng.ask(o), check: eng.check, usage: eng.usage };
+  return { name, kind: 'byok', ask: (o) => eng.ask(o), check: eng.check, usage: eng.usage, pictures: eng.pictures };
 }
 
 /** Studio hands its engine to this window's Ask box. Returns off(), which takes it away again. */

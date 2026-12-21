@@ -11,7 +11,7 @@
  *   serveAsk({ channel, desk }) → off()    the hub answers 'ask.call' from the app windows (an app window cannot reach the key; only this window can)
  *   readSettings(store) / writeSettings(store, s) · SETTINGS_KEY · LEDGER_KEY
  */
-import { DEFAULT_SETTINGS, DEFAULT_PRICES, isLocalUrl } from './byok.mjs';
+import { DEFAULT_SETTINGS, DEFAULT_PRICES, isLocalUrl, readsPictures } from './byok.mjs';
 
 export const SETTINGS_KEY = 'cadcraft.studio.byok.settings';
 export const LEDGER_KEY = 'cadcraft.studio.byok.ledger';
@@ -31,7 +31,7 @@ export function readSettings(store) {
   return {
     provider: PROVIDERS.includes(r.provider) ? r.provider : d.provider, model: word(r.model, d.model, 80), baseUrl: word(r.baseUrl, '', 200),
     keyName: /^[A-Za-z0-9._-]{1,64}$/.test(r.keyName || '') ? r.keyName : d.keyName,
-    maxOutputTokens: Math.round(num(r.maxOutputTokens, 64, 64000, d.maxOutputTokens)), maxToolSteps: Math.round(num(r.maxToolSteps, 1, 40, d.maxToolSteps)),
+    maxOutputTokens: Math.round(num(r.maxOutputTokens, 64, 64000, d.maxOutputTokens)), maxToolSteps: Math.round(num(r.maxToolSteps, 1, 40, d.maxToolSteps)), readsPictures: typeof r.readsPictures === 'boolean' ? r.readsPictures : null,
     caps: { dayAmount: num(c.dayAmount, 0, 1e6, d.caps.dayAmount), monthAmount: num(c.monthAmount, 0, 1e6, d.caps.monthAmount),
       dayTokens: Math.round(num(c.dayTokens, 0, 1e9, d.caps.dayTokens)), callsPerHour: Math.round(num(c.callsPerHour, 1, 10000, d.caps.callsPerHour)) },
     currency: /^[A-Z]{3}$/.test(r.currency || '') ? r.currency : d.currency, prices,
@@ -62,6 +62,14 @@ export function mountAskKey({ box, desk, store = globalThis.localStorage, t, el,
   const field = (label, input, hint) => el('label', { class: 'studio-field' }, el('span', {}, label), input, hint ? el('small', { class: 'studio-muted' }, hint) : null);
   const numIn = (value, onchange, attrs = {}) => { const i = el('input', { type: 'number', class: 'studio-input', value: String(value), step: 'any', ...attrs }); i.addEventListener('change', () => { onchange(Number(i.value)); save(); render(); }); return i; };
   const local = () => s.provider === 'compatible' && isLocalUrl(s.baseUrl);
+
+  /** MW.1201: "This model reads pictures" (the check by sight after a Thorough question). */
+  function pictureRow() {
+    const c = el('input', { type: 'checkbox', 'data-askkey-pictures': true });
+    c.checked = readsPictures(s);
+    c.addEventListener('change', () => { s.readsPictures = !!c.checked; save(); render(); });
+    return el('label', { class: 'studio-check' }, c, ' ', t('askkey.pictures'));
+  }
 
   async function setKey(input) {
     const v = input.value.trim();
@@ -107,6 +115,7 @@ export function mountAskKey({ box, desk, store = globalThis.localStorage, t, el,
         field(t('askkey.price.in', { cur: s.currency }), numIn(price ? price.in : '', (v) => { if (s.model && v >= 0) s.prices[s.model] = { in: v, out: (s.prices[s.model] || price || { out: 0 }).out }; }, { min: '0', 'data-askkey-pricein': true })),
         field(t('askkey.price.out', { cur: s.currency }), numIn(price ? price.out : '', (v) => { if (s.model && v >= 0) s.prices[s.model] = { in: (s.prices[s.model] || price || { in: 0 }).in, out: v }; }, { min: '0', 'data-askkey-priceout': true }))),
       local() || price ? null : el('p', { class: 'studio-muted', 'data-askkey-noprice': true }, t('askkey.noprice')),
+      pictureRow(),
       el('p', { class: 'studio-muted' }, t('askkey.note')),
     ];
     box.replaceChildren(...nodes.filter(Boolean));

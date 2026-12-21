@@ -5,11 +5,11 @@
  * Disconnect takes the one entry out again. The list and the writers are clients.mjs (one source, shared with `cadcraft-mcp setup`);
  * the file access is Studio's native `connect` commands, which only touch those settings files (desktop-shell connect.rs).
  *
- *   mountConnectAi({ box, desk, relay, t, el, say })      → { render() }
+ *   mountConnectAi({ box, desk, relay, t, el, say, saved })      → { render() }   (saved() = names of apps whose Assistants switch is on)
  */
 import { CLIENTS, TEST_PROMPT, detect, plan, apply, remove, card } from './clients.mjs';
 
-export function mountConnectAi({ box, desk, relay = null, t, el, say }) {
+export function mountConnectAi({ box, desk, relay = null, t, el, say, saved = () => [] }) {
   const io = {
     exists: (p) => desk.connect.exists(p), read: (p) => desk.connect.read(p), write: (p, s) => desk.connect.write(p, s),
     rename: (a, b) => desk.connect.rename(a, b), mkdirp: (p) => desk.connect.mkdirp(p), which: (c) => desk.connect.which(c),
@@ -41,7 +41,7 @@ export function mountConnectAi({ box, desk, relay = null, t, el, say }) {
     env = await desk.connect.env();
     env.now = () => Date.now();
     rows = [];
-    for (const c of CLIENTS) {
+    for (const c of CLIENTS.filter((x) => !x.terminalOnly)) {   // the rest: `cadcraft-mcp setup`, until Studio's native file list holds them
       let d;
       try { d = await detect(c, env, io); } catch (e) { d = { found: false, why: String(e && e.message || e), configured: false }; }
       rows.push({ c, d });
@@ -77,6 +77,22 @@ export function mountConnectAi({ box, desk, relay = null, t, el, say }) {
     return rendering;
   }
 
+  /** FX.1342: "Connected" only says the AI app's settings hold the entry. Studio's own connection runs only while an app window takes
+   *  assistants (off by default), so say that at the top, with the steps, until one does. Nothing is switched on from here. */
+  async function offNote() {
+    if (!relay || !desk.control) return '';
+    if (relay.windows().some((w) => w.enabled)) {
+      let st = {};
+      try { st = await desk.control.server(); } catch { st = {}; }
+      return st.running && st.token ? '' : el('div', { class: 'studio-warn', role: 'status', 'data-connectai-off': 'failed' }, el('p', {}, t('assist.off.failed')));
+    }
+    const names = saved();
+    return el('div', { class: 'studio-warn', role: 'status', 'data-connectai-off': names.length ? 'closed' : 'off' },
+      el('p', {}, el('strong', {}, t('connectai.off.title'))),
+      names.length ? el('p', {}, t('connectai.off.saved', { apps: names.join(', ') }))
+        : el('ol', {}, el('li', {}, t('connectai.off.step1')), el('li', {}, t('connectai.off.step2')), el('li', {}, t('connectai.off.step3'))));
+  }
+
   async function renderNow() {
     if (!desk || !desk.connect) { box.hidden = true; return; }
     box.hidden = false;
@@ -109,8 +125,9 @@ export function mountConnectAi({ box, desk, relay = null, t, el, say }) {
     const f = env.connectFile;
     const fileNote = f && f.path ? el('p', { class: 'studio-hint', 'data-connectai-file': f.exists ? 'there' : 'missing' },
       t('connectai.file', { file: f.path }) + ' ' + t(f.exists ? 'connectai.file.there' : 'connectai.file.missing')) : '';
+    const off = await offNote();
     body.replaceChildren(
-      el('p', {}, t('connectai.lead')), list, fileNote,
+      el('p', {}, t('connectai.lead')), off, list, fileNote,
       el('div', { class: 'studio-assist-block' },
         el('div', { class: 'studio-assist-head' }, el('strong', {}, t('connectai.test')), copy(TEST_PROMPT)),
         el('pre', { class: 'studio-assist-pre' }, TEST_PROMPT)),
