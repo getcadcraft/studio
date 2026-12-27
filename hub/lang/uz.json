@@ -343,11 +343,11 @@
   "live.join.bad.address": "Manzil toʻliq emas. U 192.168.1.20:4545 kabi koʻrinishda boʻladi.",
   "live.join.bad.unknown": "Studio buni tanimadi. Kod yozing yoki taklif havolasini joylashtiring.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Istalgan ilovada faylni oching, uning panelidagi TeamWork ni tanlang, soʻng Ulashish ni bosing. Bir tarmoqdagilar Studio koʻrsatgan kod bilan (yoki rasmni skanerlab) qoʻshilishadi; boshqa joydagilar uchun taklif havolasi yarating. Har bir kishini oʻzingiz Tahrirlash yoki Faqat koʻrish sifatida tasdiqlaysiz. Hamma oʻzgarishlarni ular roʻy berayotganda koʻradi, sizning oʻz oʻzgarishlaringiz esa boshqalarni kutmaydi. Ortga qaytarish faqat sizning ishingizni qaytaradi. Faylni faqat xost saqlaydi; seans tugagach, qolganlarda saqlanmagan nusxa qoladi. Oʻz tarmogʻingizdagi seanslar bepul; internet orqali taklif havolalari ilova uchun tijorat litsenziyasini talab qiladi, mehmonlarga esa hech narsa kerak emas. Qoʻshilish uchun bu yerda Live seansiga qoʻshilish dan foydalaning.",
+  "help.live.body": "Istalgan ilovada faylni oching, panelidagi TeamWork ni tanlang, so‘ng Ulashish ni bosing. Bir tarmoqdagi odamlar Studio ko‘rsatgan kod bilan (yoki rasmni skanerlab) qo‘shiladi; boshqa joydagilar uchun taklif havolasi yarating. Har bir kishini faqat tahrirlash yoki faqat koʻrish huquqi bilan tasdiqlaysiz. Hamma o‘zgarishlarni darhol koʻradi, sizning o‘zgarishlaringiz esa boshqalarni kutmaydi. Ortga qaytarish faqat sizning ishingizni bekor qiladi. Faylni faqat xost saqlaydi; seans tugagach, qolganlarda saqlanmagan nusxa qoladi. Oʻz tarmoqingizdagi seanslar bepul; internet orqali taklif havolalari ilova uchun tijoriy litsenziyani talab qiladi, mehmonlarga esa hech narsa kerak emas. Qoʻshilish uchun bu yerda Jonli seansga qoʻshilish dan foydalaning.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Qoʻshimchalarga TeamWork ishlatishiga ruxsat berish",
   "window.live.addons.hint": "Oʻyinlar kabi qoʻshimchalar ushbu seansdagi odamlar bilan ulashishi mumkin. Buni oʻchirish ularni hamma uchun toʻxtatadi; faylni tahrirlashga taʼsir qilmaydi.",
-  "window.live.button.title": "TeamWork: bu faylni ulashing yoki kimlar borligini koʻring",
+  "window.live.button.title": "TeamWork: bu faylni ulashish yoki kimlar borligini koʻrish",
   "window.live.title": "TeamWork",
   "window.live.close": "Panelni yopish (seans davom etadi)",
   "window.live.cancel": "Bekor qilish",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Fayl olinmoqda…",
   "window.live.status.reconnecting": "Ulanish uzildi, qayta ulanmoqda…",
   "window.live.status.live": {
-    "one": "Jonli, faqat siz",
-    "other": "Jonli, {n} kishi"
+    "one": "TeamWork, faqat siz",
+    "other": "TeamWork, {n} kishi"
   },
   "window.live.status.viewing": {
     "one": "Jonli koʻrilmoqda",
@@ -656,7 +656,7 @@
   "settings.ui": "Interfeys oʻlchami",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (oddiy)",
-  "settings.ui.hint": "Bu oyna, kattaroq yoki kichikroq. Har bir ilovaning oʻz oʻlchami bor: ilovada Sozlamalar › Umumiy › Interfeys oʻlchami.",
+  "settings.ui.hint": "Bu oyna, kattaroq yoki kichikroq. Har bir ilovaning oʻz oʻlchami bor: ilovada Sozlamalar › Global › Interfeys oʻlchami.",
   "settings.legal": "Huquqiy maʼlumot",
   "settings.legal.operator": "CadCraft™ — The Data Design Group, Inc. xizmati.",
   "settings.legal.trademarks": "CadCraft va CadCraft logotipi The Data Design Group, Inc. savdo belgilari hisoblanadi. Studio va uning ilovalarida uchraydigan boshqa kompaniya va mahsulot nomlari, jumladan fayl formatlari va ularni yaratadigan dasturlar nomlari, tegishli egalarining savdo belgilari yoki roʻyxatdan oʻtgan savdo belgilari boʻlib, faqat shu mahsulotlarni aniqlash uchun ishlatiladi. CadCraft mustaqil boʻlib, ularning hech biri bilan bogʻliq emas hamda ularning homiyligi yoki tasdigʻiga ega emas.",

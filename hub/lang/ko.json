@@ -336,11 +336,11 @@
   "live.join.bad.address": "주소가 완전하지 않습니다. 192.168.1.20:4545 같은 형식입니다.",
   "live.join.bad.unknown": "Studio가 인식하지 못했습니다. 코드를 입력하거나 초대 링크를 붙여 넣으십시오.",
   "help.live.title": "TeamWork",
-  "help.live.body": "어느 앱에서든 파일을 열고 막대에서 Live를 고른 다음 공유를 누르십시오. 같은 네트워크의 사람들은 Studio가 보여 주는 코드(또는 그림 스캔)로 참여합니다. 다른 곳에 있는 사람은 초대 링크를 만드십시오. 사람마다 승인하며, 편집 또는 보기 전용으로만 허용합니다. 모두 변경 사항을 즉시 보며, 내 변경은 다른 사람을 기다리지 않습니다. 실행 취소는 내 작업만 되돌립니다. 파일 저장은 호스트만 합니다. 세션이 끝나면 나머지 사람들은 저장되지 않은 사본을 갖습니다. 내 네트워크의 세션은 무료이며, 인터넷을 통한 초대 링크는 앱의 상업용 라이선스가 필요합니다. 참여하는 사람은 아무것도 필요하지 않습니다. 참여하려면 여기의 TeamWork 세션 참여를 사용하십시오.",
+  "help.live.body": "아무 앱에서나 파일을 열고 상단 막대에서 TeamWork를 선택한 다음 공유를 누르십시오. 같은 네트워크에 있는 사람은 Studio에 표시되는 코드를 입력하거나 그림을 스캔하여 참여할 수 있습니다. 다른 위치에 있는 사람에게는 초대 링크를 만드십시오. 참여자는 한 명씩 승인하며, 편집자 또는 보기 전용으로만 허용할 수 있습니다. 모든 사용자는 변경 사항을 실시간으로 보며, 본인의 변경 사항은 다른 사용자를 기다리지 않고 바로 적용됩니다. 실행 취소는 본인의 작업에만 적용됩니다. 파일은 호스트만 저장할 수 있으며, 세션이 끝나면 나머지 사용자는 저장되지 않은 복사본을 갖게 됩니다. 같은 네트워크에서의 세션은 무료입니다. 인터넷을 통한 초대 링크에는 앱의 상업용 라이선스가 필요하며, 게스트는 아무것도 준비할 필요가 없습니다. 참여하려면 여기에서 Live 세션 참여를 사용하십시오.",
   "window.live.button": "TeamWork",
   "window.live.addons": "애드온의 TeamWork 사용 허용",
   "window.live.addons.hint": "게임 같은 애드온은 이 세션의 사용자끼리 공유할 수 있습니다. 이 기능을 끄면 모든 사용자에 대해 공유가 중지되며, 파일 편집에는 영향을 주지 않습니다.",
-  "window.live.button.title": "TeamWork: 이 파일을 공유하거나 누가 있는지 보기",
+  "window.live.button.title": "TeamWork: 이 파일을 공유하거나 현재 참여자 보기",
   "window.live.title": "TeamWork",
   "window.live.close": "패널 닫기 (세션은 계속됩니다)",
   "window.live.cancel": "취소",
@@ -366,7 +366,7 @@
   "window.live.status.catchup": "파일을 받는 중…",
   "window.live.status.reconnecting": "연결이 끊겼습니다. 다시 연결하는 중…",
   "window.live.status.live": {
-    "other": "TeamWork 중, {n}명"
+    "other": "TeamWork, {n}명"
   },
   "window.live.status.viewing": {
     "other": "Live 보기 중, {n}명"
@@ -641,7 +641,7 @@
   "settings.ui": "인터페이스 크기",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (보통)",
-  "settings.ui.hint": "이 창을 크게 또는 작게 합니다. 각 앱은 자체 크기를 가집니다: 앱 안의 설정 › 일반 › 인터페이스 크기.",
+  "settings.ui.hint": "이 창의 크기를 키우거나 줄입니다. 앱마다 크기가 따로 있으며, 앱에서 설정 › 일반 › 인터페이스 크기를 선택하십시오.",
   "settings.legal": "법적 고지",
   "settings.legal.operator": "CadCraft™는 The Data Design Group, Inc.의 서비스입니다.",
   "settings.legal.trademarks": "CadCraft와 CadCraft 로고는 The Data Design Group, Inc.의 상표입니다. Studio와 그 앱에 나오는 다른 회사 및 제품 이름(파일 형식의 이름과 그 파일을 만드는 프로그램의 이름 등)은 각 소유자의 상표 또는 등록 상표이며, 해당 제품을 식별하는 목적으로만 사용합니다. CadCraft는 독립적이며, 이들 중 어느 곳과도 제휴, 후원 또는 보증 관계가 없습니다.",

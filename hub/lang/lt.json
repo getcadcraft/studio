@@ -357,11 +357,11 @@
   "live.join.bad.address": "Adresas neužbaigtas. Jis turi atrodyti taip: 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio to neatpažįsta. Įveskite kodą arba įklijuokite kvietimo nuorodą.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Atidarykite failą bet kurioje programoje ir jos juostoje pasirinkite TeamWork, tada Bendrinti. Žmonės tame pačiame tinkle prisijungia su Studio rodomu kodu (arba nuskaitę paveikslėlį); kitiems, esantiems kitur, sukurkite kvietimo nuorodą. Kiekvieną asmenį patvirtinate kaip Redagavimas arba Tik peržiūra. Visi mato pakeitimus iš karto, o jūsų pakeitimai niekada nelaukia kitų. Anuliuoti anuliuoja tik jūsų darbą. Failą įrašo tik šeimininkas; baigus sesiją, visi kiti lieka su neįrašyta kopija. Sesijos jūsų tinkle nemokamos; kvietimo nuorodos internetu reikalauja komercinės programos licencijos, o svečiams nieko nereikia. Norėdami prisijungti, naudokite čia esantį Prisijungti prie tiesioginės sesijos.",
+  "help.live.body": "Atidarykite failą bet kurioje programoje ir juostoje pasirinkite TeamWork, tada Bendrinti. Žmonės tame pačiame tinkle prisijungia su kodu, kurį rodo Studio (arba nuskaitydami paveikslėlį); kitiems, esantiems kitur, sukurkite pakvietimo nuorodą. Kiekvieną asmenį patvirtinate tik su Redagavimo arba Tik peržiūros teise. Visi mato pakeitimus iš karto, o jūsų pakeitimai niekada nelaukia kitų. Anuliuoti veikia tik jūsų darbą. Failą įrašo tik šeimininkas; baigus sesiją, visi kiti išsaugo nesaugomą kopiją. Sesijos jūsų tinkle nemokamos; pakvietimo nuorodos internetu reikalauja komercinės programos licencijos, o svečiams nieko nereikia. Norėdami prisijungti, čia naudokite Prisijungti prie tiesioginės sesijos.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Leisti priedams naudoti TeamWork",
   "window.live.addons.hint": "Priedai, pavyzdžiui, žaidimai, gali būti bendrinami su šio seanso dalyviais. Išjungus šią parinktį, jie sustabdomi visiems; failo redagavimas nepaveikiamas.",
-  "window.live.button.title": "TeamWork: bendrinkite šį failą arba pažiūrėkite, kas čia",
+  "window.live.button.title": "TeamWork: bendrinti šį failą arba peržiūrėti, kas čia",
   "window.live.title": "TeamWork",
   "window.live.close": "Uždaryti skydelį (sesija tęsiasi)",
   "window.live.cancel": "Atšaukti",
@@ -387,10 +387,10 @@
   "window.live.status.catchup": "Gaunamas failas…",
   "window.live.status.reconnecting": "Ryšys nutrūko, jungiamasi iš naujo…",
   "window.live.status.live": {
-    "one": "Tiesiogiai, tik jūs",
-    "few": "Tiesiogiai, {n} žmonės",
-    "many": "Tiesiogiai, {n} žmogaus",
-    "other": "Tiesiogiai, {n} žmonių"
+    "one": "TeamWork, tik jūs",
+    "few": "TeamWork, {n} žmonės",
+    "many": "TeamWork, {n} žmonių",
+    "other": "TeamWork, {n} žmonių"
   },
   "window.live.status.viewing": {
     "one": "Peržiūra tiesiogiai",
@@ -686,7 +686,7 @@
   "settings.ui": "Sąsajos dydis",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (įprastas)",
-  "settings.ui.hint": "Šis langas, didesnis ar mažesnis. Kiekviena programa turi savo dydį: Parametrai › Bendra › Sąsajos dydis programoje.",
+  "settings.ui.hint": "Šis langas, didesnis arba mažesnis. Kiekviena programa turi savo dydį: Parametrai › Globalūs › Sąsajos dydis programoje.",
   "settings.legal": "Teisinė informacija",
   "settings.legal.operator": "CadCraft™ yra The Data Design Group, Inc. paslauga.",
   "settings.legal.trademarks": "CadCraft ir CadCraft logotipas yra The Data Design Group, Inc. prekių ženklai. Kiti įmonių ir produktų pavadinimai, minimi Studio ir jos programose, pavyzdžiui, failų formatų ir juos kuriančių programų pavadinimai, yra jų atitinkamų savininkų prekių ženklai arba registruotieji prekių ženklai ir naudojami tik šiems produktams identifikuoti. CadCraft yra nepriklausoma ir nėra susijusi su jais, nesiremia jais ir nėra jų patvirtinta.",

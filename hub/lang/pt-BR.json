@@ -343,7 +343,7 @@
   "live.join.bad.address": "Esse endereço não está completo. Ele se parece com 192.168.1.20:4545.",
   "live.join.bad.unknown": "O Studio não reconhece isso. Digite um código ou cole um link de convite.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Abra um arquivo em qualquer app e escolha TeamWork na barra dele, depois Compartilhar. Quem está na mesma rede entra com o código que o Studio mostra (ou lendo a imagem); para quem está em outro lugar, crie um link de convite. Você aprova cada pessoa, como Editar ou Somente visualização. Todos veem as alterações assim que acontecem, e as suas nunca esperam pelas dos outros. Desfazer desfaz somente o seu trabalho. Somente o anfitrião salva o arquivo; quando a sessão termina, os demais ficam com uma cópia não salva. As sessões na sua própria rede são gratuitas; links de convite pela internet exigem uma licença comercial do app, e os convidados não precisam de nada. Para entrar, use Entrar em uma sessão Live aqui.",
+  "help.live.body": "Abra um arquivo em qualquer aplicativo, escolha TeamWork na barra dele e depois Compartilhar. Pessoas na mesma rede entram com o código que o Studio mostra (ou lendo a imagem); para quem estiver em outro lugar, crie um link de convite. Você aprova cada pessoa, como editor ou somente visualização. Todos veem as alterações conforme acontecem, e as suas nunca esperam pelos outros. Desfazer desfaz apenas o seu próprio trabalho. Só o anfitrião salva o arquivo; quando a sessão termina, os demais ficam com uma cópia não salva. Sessões na sua própria rede são gratuitas; links de convite pela internet exigem licença comercial do aplicativo, e os convidados não precisam de nada. Para entrar, use Entrar em uma sessão Live aqui.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Permitir que complementos usem o TeamWork",
   "window.live.addons.hint": "Complementos, como jogos, podem compartilhar com as pessoas desta sessão. Desligar isso os interrompe para todos; editar o arquivo não é afetado.",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Obtendo o arquivo…",
   "window.live.status.reconnecting": "Conexão perdida, reconectando…",
   "window.live.status.live": {
-    "one": "Ao vivo, somente você",
-    "other": "Ao vivo, {n} pessoas"
+    "one": "TeamWork, só você",
+    "other": "TeamWork, {n} pessoas"
   },
   "window.live.status.viewing": {
     "one": "Visualizando ao vivo",
@@ -656,7 +656,7 @@
   "settings.ui": "Tamanho da interface",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (normal)",
-  "settings.ui.hint": "Esta janela, maior ou menor. Cada app tem o seu próprio tamanho: Configurações › Geral › Tamanho da interface no app.",
+  "settings.ui.hint": "Esta janela, maior ou menor. Cada aplicativo tem seu próprio tamanho: Configurações › Geral › Tamanho da interface no aplicativo.",
   "settings.legal": "Aviso legal",
   "settings.legal.operator": "CadCraft™ é um serviço da The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft e o logotipo do CadCraft são marcas registradas da The Data Design Group, Inc. Outros nomes de empresas e produtos que aparecem no Studio e em seus apps, como os nomes de formatos de arquivo e dos programas que os criam, são marcas ou marcas registradas de seus respectivos proprietários e são usados apenas para identificar esses produtos. O CadCraft é independente e não é afiliado, patrocinado nem endossado por nenhum deles.",

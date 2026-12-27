@@ -343,11 +343,11 @@
   "live.join.bad.address": "Cette adresse n'est pas complète. Elle ressemble à 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio ne reconnaît pas cette saisie. Saisissez un code ou collez un lien d'invitation.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Ouvrez un fichier dans une application, choisissez TeamWork dans sa barre, puis Partager. Les personnes du même réseau rejoignent avec le code que Studio affiche (ou en scannant l'image) ; pour toute personne située ailleurs, créez un lien d'invitation. Vous approuvez chaque personne, en Modification ou en Lecture seule. Chacun voit les changements au fur et à mesure, et vos propres changements n'attendent jamais les autres. Annuler n'annule que votre propre travail. Seul l'hôte enregistre le fichier ; à la fin de la session, tous les autres gardent une copie non enregistrée. Les sessions sur votre propre réseau sont gratuites ; les liens d'invitation par Internet demandent une licence commerciale pour l'application, et les invités n'ont besoin de rien. Pour rejoindre, utilisez Rejoindre une session Live ici.",
+  "help.live.body": "Ouvrez un fichier dans n'importe quelle application, choisissez TeamWork dans sa barre, puis Partager. Les personnes du même réseau rejoignent avec le code affiché par Studio (ou en scannant l'image) ; pour les autres, créez un lien d'invitation. Vous approuvez chaque personne, en mode Modifier ou Consulter uniquement. Chacun voit les modifications au fur et à mesure, et vos propres modifications n'attendent jamais les autres. Annuler n'annule que votre propre travail. Seul l'hôte enregistre le fichier ; à la fin de la session, les autres gardent une copie non enregistrée. Les sessions sur votre réseau sont gratuites ; les liens d'invitation par Internet nécessitent une licence commerciale pour l'application, les invités n'ont rien à faire. Pour rejoindre une session Live, utilisez Rejoindre une session Live ici.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Autoriser les modules à utiliser TeamWork",
   "window.live.addons.hint": "Les modules, comme les jeux, peuvent partager entre les personnes de cette session. Désactiver cette option les arrête pour tout le monde ; la modification du fichier n'est pas affectée.",
-  "window.live.button.title": "TeamWork : partager ce fichier, ou voir qui est là",
+  "window.live.button.title": "TeamWork : partager ce fichier ou voir qui est là",
   "window.live.title": "TeamWork",
   "window.live.close": "Fermer le panneau (la session continue)",
   "window.live.cancel": "Annuler",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Récupération du fichier…",
   "window.live.status.reconnecting": "Connexion perdue, reconnexion…",
   "window.live.status.live": {
-    "one": "En direct, vous uniquement",
-    "other": "En direct, {n} personnes"
+    "one": "TeamWork, vous seul",
+    "other": "TeamWork, {n} personnes"
   },
   "window.live.status.viewing": {
     "one": "Visionnage en direct",
@@ -656,7 +656,7 @@
   "settings.ui": "Taille de l'interface",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (normale)",
-  "settings.ui.hint": "Cette fenêtre, plus grande ou plus petite. Chaque application a sa propre taille : Paramètres › Général › Taille de l'interface dans l'application.",
+  "settings.ui.hint": "Cette fenêtre, en plus grand ou plus petit. Chaque application a sa propre taille : Paramètres › Global › Taille de l'interface dans l'application.",
   "settings.legal": "Mentions légales",
   "settings.legal.operator": "CadCraft™ est un service de The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft et le logo CadCraft sont des marques de The Data Design Group, Inc. Les autres noms de sociétés et de produits qui apparaissent dans Studio et ses applications, comme les noms de formats de fichiers et des logiciels qui les produisent, sont des marques ou des marques déposées de leurs propriétaires respectifs et ne sont utilisés que pour identifier ces produits. CadCraft est indépendant et n'est ni affilié, ni parrainé, ni approuvé par aucun d'eux.",

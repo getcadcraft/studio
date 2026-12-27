@@ -357,11 +357,11 @@
   "live.join.bad.address": "Ta naslov ni popoln. Videti je kot 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio tega ne prepozna. Vnesite kodo ali prilepite povabilno povezavo.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Odprite datoteko v kateri koli aplikaciji, v njeni vrstici izberite TeamWork, nato Skupna raba. Osebe v istem omrežju se pridružijo s kodo, ki jo prikaže Studio (ali s skeniranjem slike); za vse drugje naredite povabilno povezavo. Vsako osebo odobrite kot Urejanje ali Samo ogled. Vsi vidijo spremembe sproti, vaše spremembe pa nikoli ne čakajo na druge. Razveljavi razveljavi samo vaše delo. Datoteko shrani samo gostitelj; ko se seja konča, vsi drugi obdržijo neshranjeno kopijo. Seje v vašem omrežju so brezplačne; povabilne povezave prek interneta zahtevajo komercialno licenco za aplikacijo, gostje pa ne potrebujejo ničesar. Za pridružitev tukaj uporabite Pridruži se seji v živo.",
+  "help.live.body": "Odprite datoteko v kateri koli aplikaciji, v njeni vrstici izberite TeamWork, nato Deli. Osebe v istem omrežju se pridružijo s kodo, ki jo prikaže Studio (ali s skeniranjem slike); za osebe drugje ustvarite povezavo za povabilo. Vsako osebo odobrite posebej, samo kot urednik ali gledalec. Vsi vidijo spremembe takoj, vaše spremembe pa nikoli ne čakajo na druge. Razveljavi povrne samo vaše lastno delo. Datoteko shrani samo gostitelj; ko seja konča, vsi drugi ohranijo neshranjeno kopijo. Seje v vašem omrežju so brezplačne; povezave za povabilo prek interneta zahtevajo komercialno licenco za aplikacijo, gostje pa ne potrebujejo ničesar. Za pridružitev tukaj uporabite Pridruži se seji v živo.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Dovoli dodatkom uporabo TeamWork",
   "window.live.addons.hint": "Dodatki, na primer igre, lahko delijo med osebami v tej seji. Če to izklopite, se ustavijo za vse; urejanje datoteke ni prizadeto.",
-  "window.live.button.title": "TeamWork: delite to datoteko ali glejte, kdo je tu",
+  "window.live.button.title": "TeamWork: delite to datoteko ali poglejte, kdo je tukaj",
   "window.live.title": "TeamWork",
   "window.live.close": "Zapri podokno (seja se nadaljuje)",
   "window.live.cancel": "Prekliči",
@@ -387,10 +387,10 @@
   "window.live.status.catchup": "Prejemanje datoteke …",
   "window.live.status.reconnecting": "Povezava je prekinjena, ponovno povezovanje …",
   "window.live.status.live": {
-    "one": "V živo, samo vi",
-    "two": "V živo, {n} osebi",
-    "few": "V živo, {n} osebe",
-    "other": "V živo, {n} oseb"
+    "one": "TeamWork, samo vi",
+    "two": "TeamWork, {n} osebi",
+    "few": "TeamWork, {n} osebe",
+    "other": "TeamWork, {n} oseb"
   },
   "window.live.status.viewing": {
     "one": "Ogled v živo",

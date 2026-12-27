@@ -336,11 +336,11 @@
   "live.join.bad.address": "這個位址不完整。應類似 192.168.1.20:4545。",
   "live.join.bad.unknown": "Studio 無法辨識。請輸入代碼或貼上邀請連結。",
   "help.live.title": "TeamWork",
-  "help.live.body": "在任一應用程式中開啟檔案，並在其列上選擇Live，再選擇「分享」。同一網路上的人可使用Studio顯示的代碼加入（或掃描圖片）；其他地方的人，請建立邀請連結。你可以逐一核准每位參與者，權限為編輯或僅供檢視。所有人都會即時看到變更，你自己的變更也不必等待其他人。復原只會復原自己的工作。只有主持人能儲存檔案；工作階段結束時，其他人會保留一份未儲存的副本。自己網路上的工作階段免費；透過網際網路的邀請連結需要該應用程式的商業授權，訪客不需任何授權。要加入時，請使用此處的「加入Live工作階段」。",
+  "help.live.body": "在任何應用程式中開啟檔案，於工具列選擇 TeamWork，然後按「共用」。同一網路上的人可輸入 Studio 顯示的代碼加入（或掃描圖片）；其他地點的人，請建立邀請連結。每位參與者都需經過核准，且只能設為「編輯」或「僅供檢視」。所有人都會即時看到變更，而你自己的變更不必等待他人。復原只會復原自己的作業。只有主持人能儲存檔案；工作階段結束時，其他人會保留一份尚未儲存的副本。自己網路上的工作階段免費；透過網際網路的邀請連結需要本應用程式的商業授權，訪客則不需要任何東西。要加入，請在這裡使用「加入即時協作」。",
   "window.live.button": "TeamWork",
   "window.live.addons": "允許外掛使用 TeamWork",
   "window.live.addons.hint": "遊戲等外掛可與此工作階段中的人共用內容。關閉後，所有人都將無法使用；編輯檔案不受影響。",
-  "window.live.button.title": "TeamWork：分享此檔案，或查看有誰在此",
+  "window.live.button.title": "TeamWork：共用此檔案，或查看目前有誰在此",
   "window.live.title": "TeamWork",
   "window.live.close": "關閉面板（工作階段仍會繼續）",
   "window.live.cancel": "取消",
@@ -366,7 +366,7 @@
   "window.live.status.catchup": "正在取得檔案…",
   "window.live.status.reconnecting": "連線已中斷，正在重新連線…",
   "window.live.status.live": {
-    "other": "即時協作中，{n} 人"
+    "other": "TeamWork，{n}人"
   },
   "window.live.status.viewing": {
     "other": "即時檢視中，{n} 人"
@@ -641,7 +641,7 @@
   "settings.ui": "介面大小",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} %（標準）",
-  "settings.ui.hint": "只影響此視窗的大小。每個應用程式各自有大小設定：應用程式內的「設定 › 一般 › 介面大小」。",
+  "settings.ui.hint": "此視窗的大小，可放大或縮小。每個應用程式各自有大小設定：應用程式內的「設定 › 一般 › 介面大小」。",
   "settings.legal": "法律資訊",
   "settings.legal.operator": "CadCraft™ 是 The Data Design Group, Inc. 提供的服務。",
   "settings.legal.trademarks": "CadCraft 與 CadCraft 標誌是 The Data Design Group, Inc. 的商標。Studio 及其應用程式中出現的其他公司與產品名稱，例如檔案格式名稱與製作這些檔案的程式名稱，皆為其各自擁有者的商標或註冊商標，僅用於識別這些產品。CadCraft 為獨立營運，與上述任何公司無關聯，亦未獲其贊助或背書。",

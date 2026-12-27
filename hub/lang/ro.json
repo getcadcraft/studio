@@ -350,7 +350,7 @@
   "live.join.bad.address": "Adresa nu este completă. Arată ca 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio nu recunoaște asta. Tastați un cod sau lipiți un link de invitație.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Deschideți un fișier în orice aplicație și alegeți TeamWork în bara ei, apoi Partajare. Persoanele din aceeași rețea se alătură cu codul afișat de Studio (sau scanând imaginea); pentru cei din altă parte, creați un link de invitație. Aprobați fiecare persoană, doar ca Editare sau Doar vizualizare. Toți văd modificările pe măsură ce au loc, iar modificările dvs. nu așteaptă niciodată pe ceilalți. Anulare anulează doar lucrul dvs. Doar gazda salvează fișierul; când sesiunea se încheie, ceilalți păstrează o copie nesalvată. Sesiunile din propria rețea sunt gratuite; linkurile de invitație prin internet necesită o licență comercială pentru aplicație, iar oaspeții nu au nevoie de nimic. Pentru a intra, folosiți Alăturare la o sesiune live.",
+  "help.live.body": "Deschideți un fișier în orice aplicație și alegeți TeamWork din bara sa, apoi Partajare. Persoanele din aceeași rețea se alătură cu codul afișat de Studio (sau scanând imaginea); pentru cei din afara rețelei, creați un link de invitație. Fiecare persoană este aprobată, doar cu rol de Editare sau Doar vizualizare. Toată lumea vede modificările pe măsură ce apar, iar modificările proprii nu așteaptă pe nimeni. Anularea afectează doar lucrarea proprie. Doar gazda salvează fișierul; la încheierea sesiunii, ceilalți păstrează o copie nesalvată. Sesiunile din rețeaua proprie sunt gratuite; linkurile de invitație prin internet necesită o licență comercială a aplicației, iar invitații nu au nevoie de nimic. Pentru a intra, folosiți Alăturare la o sesiune live aici.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Permite suplimentelor să folosească TeamWork",
   "window.live.addons.hint": "Suplimente precum jocurile pot fi partajate între persoanele din această sesiune. Dezactivarea opțiunii le oprește pentru toți; editarea fișierului nu este afectată.",
@@ -380,7 +380,7 @@
   "window.live.status.catchup": "Se preia fișierul…",
   "window.live.status.reconnecting": "Conexiune pierdută, se reconectează…",
   "window.live.status.live": {
-    "one": "TeamWork, doar dvs.",
+    "one": "TeamWork, o persoană",
     "few": "TeamWork, {n} persoane",
     "other": "TeamWork, {n} de persoane"
   },
@@ -671,7 +671,7 @@
   "settings.ui": "Dimensiunea interfeței",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (normal)",
-  "settings.ui.hint": "Această fereastră, mai mare sau mai mică. Fiecare aplicație are propria dimensiune: Setări › General › Dimensiunea interfeței în aplicație.",
+  "settings.ui.hint": "Această fereastră, mai mare sau mai mică. Fiecare aplicație are propria dimensiune: Setări › Global › Dimensiune interfață în aplicație.",
   "settings.legal": "Informații legale",
   "settings.legal.operator": "CadCraft™ este un serviciu al The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft și logo-ul CadCraft sunt mărci comerciale ale The Data Design Group, Inc. Alte nume de companii și produse care apar în Studio și în aplicațiile sale, cum sunt numele formatelor de fișiere și ale programelor care le creează, sunt mărci comerciale sau mărci înregistrate ale proprietarilor lor și sunt folosite doar pentru a identifica acele produse. CadCraft este independent și nu este afiliat, sponsorizat sau aprobat de niciunul dintre ele.",

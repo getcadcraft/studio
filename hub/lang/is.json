@@ -343,11 +343,11 @@
   "live.join.bad.address": "Þetta vistfang er ekki fullkomið. Það lítur út eins og 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio þekkir ekki þetta. Skrifaðu inn kóða eða límdu boðstengil.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Opnaðu skrá í hvaða forriti sem er og veldu TeamWork á stikunni þess, síðan Deila. Fólk á sama neti tengist með kóðanum sem Studio sýnir (eða með því að skanna myndina); fyrir þá sem eru annars staðar, búðu til boðstengil. Þú samþykkir hvern og einn, sem Breyta eða Aðeins skoða. Allir sjá breytingar um leið og þær gerast, og þínar eigin breytingar bíða aldrei eftir öðrum. Afturkalla afturkallar aðeins þína eigin vinnu. Aðeins gestgjafinn vistar skrána; þegar setunni lýkur fá allir hinir afrit sem ekki er vistað. Setur á þínu eigin neti eru ókeypis; boðstenglar yfir internetið þurfa viðskiptaleyfi fyrir forritið, en gestir þurfa ekkert. Til að taka þátt, notaðu Taka þátt í lifandi setu hér.",
+  "help.live.body": "Opnaðu skrá í hvaða forriti sem er og veldu TeamWork í stikunni, og síðan Deila. Fólk á sama neti tengist með kóðanum sem Studio sýnir (eða með því að skanna myndina); fyrir þá sem eru annars staðar býrðu til boðshlekk. Þú samþykkir hvern og einn, aðeins sem Breyta eða Skoða. Allir sjá breytingar um leið og þær gerast, og þínar eigin breytingar bíða aldrei eftir öðrum. Afturkalla afturkallar aðeins þína eigin vinnu. Aðeins gestgjafinn vistar skrána; þegar lotunni lýkur heldur öllum öðrum eftir óvistað afrit. Lotur á þínu eigin neti eru ókeypis; boðshlekkir yfir internetið þurfa viðskiptaleyfi fyrir forritið, en gestir þurfa ekkert. Til að tengjast skaltu nota Tengjast beinni lotu hér.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Leyfa viðbótum að nota TeamWork",
   "window.live.addons.hint": "Viðbætur, til dæmis leikir, geta deilt efni með fólkinu í þessari lotu. Ef þessu er slökkt, hætta þær fyrir alla; skráin sjálf breytist ekki.",
-  "window.live.button.title": "TeamWork: deildu þessari skrá eða sjáðu hverjir eru hér",
+  "window.live.button.title": "TeamWork: deila þessari skrá eða sjá hverjir eru hér",
   "window.live.title": "TeamWork",
   "window.live.close": "Loka spjaldinu (setan heldur áfram)",
   "window.live.cancel": "Hætta við",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Sæki skrána…",
   "window.live.status.reconnecting": "Tengingu rofið, tengist aftur…",
   "window.live.status.live": {
-    "one": "Í beinni, bara þú",
-    "other": "Í beinni, {n} manns"
+    "one": "TeamWork, bara þú",
+    "other": "TeamWork, {n} manns"
   },
   "window.live.status.viewing": {
     "one": "Skoðar í beinni",
@@ -656,7 +656,7 @@
   "settings.ui": "Stærð viðmóts",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (venjuleg)",
-  "settings.ui.hint": "Þessi gluggi, stærri eða minni. Hvert forrit hefur sína stærð: Stillingar › Almennt › Stærð viðmóts í forritinu.",
+  "settings.ui.hint": "Stærð þessa glugga, stærri eða minni. Hvert forrit hefur sína stærð: Stillingar › Almennt › Stærð viðmóts í forritinu.",
   "settings.legal": "Lagalegt",
   "settings.legal.operator": "CadCraft™ er þjónusta The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft og CadCraft-merkið eru vörumerki The Data Design Group, Inc. Önnur heiti fyrirtækja og vara sem birtast í Studio og forritum þess, svo sem heiti skráarsniða og forritanna sem búa þau til, eru vörumerki eða skráð vörumerki eigenda þeirra og eru notuð aðeins til að auðkenna þær vörur. CadCraft er óháð og ekki tengt, styrkt né samþykkt af neinum þeirra.",

@@ -343,11 +343,11 @@
   "live.join.bad.address": "L'indirizzo non è completo. Ha una forma come 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio non riconosce questo valore. Digitare un codice o incollare un link di invito.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Aprire un file in una qualsiasi app e scegliere TeamWork nella sua barra, poi Condividi. Chi si trova sulla stessa rete partecipa con il codice mostrato da Studio (o inquadrando l'immagine); per chi è altrove si crea un link di invito. Ogni persona viene approvata come Modifica o Solo visualizzazione. Tutti vedono le modifiche mentre avvengono e le proprie modifiche non aspettano mai quelle degli altri. Annulla annulla solo il proprio lavoro. Solo l'host salva il file; alla fine della sessione tutti gli altri conservano una copia non salvata. Le sessioni sulla propria rete sono gratuite; i link di invito via internet richiedono una licenza commerciale per l'app, mentre gli ospiti non hanno bisogno di nulla. Per partecipare, usare qui Partecipa a una sessione live.",
+  "help.live.body": "Apri un file in una qualsiasi app, scegli TeamWork nella sua barra, quindi Condividi. Le persone sulla stessa rete si uniscono con il codice mostrato da Studio (oppure scansionando l'immagine); per chi si trova altrove, crea un link di invito. Ogni persona va approvata, solo come editor o solo visualizzazione. Tutti vedono le modifiche man mano che avvengono, e le proprie modifiche non attendono mai gli altri. Annulla agisce solo sul proprio lavoro. Solo l'host salva il file; al termine della sessione, gli altri mantengono una copia non salvata. Le sessioni sulla propria rete sono gratuite; i link di invito via internet richiedono una licenza commerciale per l'app, mentre gli ospiti non necessitano di nulla. Per unirsi, usare Partecipa a una sessione Live qui.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Consenti agli add-on di usare TeamWork",
   "window.live.addons.hint": "Gli add-on, come i giochi, possono condividere con le persone di questa sessione. Disattivando l'opzione si fermano per tutti; la modifica del file non ne è influenzata.",
-  "window.live.button.title": "TeamWork: condividere questo file o vedere chi c'è",
+  "window.live.button.title": "TeamWork: condividi questo file oppure vedi chi è presente",
   "window.live.title": "TeamWork",
   "window.live.close": "Chiudi il pannello (la sessione continua)",
   "window.live.cancel": "Annulla",
@@ -373,7 +373,7 @@
   "window.live.status.catchup": "Recupero del file…",
   "window.live.status.reconnecting": "Connessione persa, riconnessione…",
   "window.live.status.live": {
-    "one": "TeamWork, da soli",
+    "one": "TeamWork, nessun altro presente",
     "other": "TeamWork, {n} persone"
   },
   "window.live.status.viewing": {
@@ -656,7 +656,7 @@
   "settings.ui": "Dimensione dell'interfaccia",
   "settings.ui.pct": "{pct}%",
   "settings.ui.normal": "{pct}% (normale)",
-  "settings.ui.hint": "Questa finestra, più grande o più piccola. Ogni app ha la propria dimensione: Impostazioni › Generali › Dimensione dell'interfaccia nell'app.",
+  "settings.ui.hint": "Questa finestra, più grande o più piccola. Ogni app ha una propria dimensione: Impostazioni › Generali › Dimensione interfaccia nell'app.",
   "settings.legal": "Note legali",
   "settings.legal.operator": "CadCraft™ è un servizio di The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft e il logo CadCraft sono marchi di The Data Design Group, Inc. Gli altri nomi di aziende e prodotti che compaiono in Studio e nelle sue app, come i nomi dei formati di file e dei programmi che li producono, sono marchi o marchi registrati dei rispettivi proprietari e sono usati solo per identificare quei prodotti. CadCraft è indipendente e non è affiliato, sponsorizzato o approvato da nessuno di essi.",

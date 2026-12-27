@@ -350,11 +350,11 @@
   "live.join.bad.address": "Táto adresa nie je úplná. Vyzerá takto: 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio tomu nerozumie. Zadajte kód alebo vložte odkaz na pozvánku.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Otvorte súbor v ľubovoľnej aplikácii a na jej paneli zvoľte TeamWork, potom Zdieľať. Ľudia v tej istej sieti sa pripoja kódom, ktorý Studio zobrazí (alebo naskenovaním obrázka); pre ostatných vytvorte odkaz na pozvánku. Každú osobu schvaľujete sami, ako Úpravy alebo Iba zobrazenie. Všetci vidia zmeny priebežne a Vaše vlastné zmeny nikdy nečakajú na ostatných. Späť vráti iba Vašu vlastnú prácu. Súbor ukladá iba hostiteľ; po skončení relácie si ostatní ponechajú neuloženú kópiu. Relácie vo Vašej vlastnej sieti sú bezplatné; odkazy na pozvánky cez internet vyžadujú komerčnú licenciu aplikácie a hostia nepotrebujú nič. Na pripojenie použite tu Pripojiť sa k relácii naživo.",
+  "help.live.body": "Otvorte súbor v ktorejkoľvek aplikácii, na jej paneli vyberte TeamWork a potom Zdieľať. Ľudia v rovnakej sieti sa pripoja kódom, ktorý zobrazí Studio (alebo naskenovaním obrázka); pre ostatných vytvorte odkaz na pozvánku. Každú osobu schvaľujete a môže mať len právo na úpravu alebo len na zobrazenie. Všetci vidia zmeny hneď, kým vaše vlastné zmeny nikdy nečakajú na ostatných. Späť vráti len vašu vlastnú prácu. Súbor ukladá iba hostiteľ; keď relácia skončí, ostatní si ponechajú neuloženú kópiu. Relácie vo vlastnej sieti sú zadarmo; pozvánky cez internet vyžadujú komerčnú licenciu pre aplikáciu, hostia nič nepotrebujú. Ak sa chcete pripojiť, použite tu možnosť Pripojiť sa k relácii naživo.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Povoliť doplnkom používať TeamWork",
   "window.live.addons.hint": "Doplnky, napríklad hry, môžu zdieľať medzi osobami v tejto relácii. Vypnutím ich zastavíte pre všetkých; úprava súboru nie je ovplyvnená.",
-  "window.live.button.title": "TeamWork: zdieľajte tento súbor alebo uvidíte, kto je tu",
+  "window.live.button.title": "TeamWork: zdieľať tento súbor alebo zistiť, kto je tu",
   "window.live.title": "TeamWork",
   "window.live.close": "Zavrieť panel (relácia pokračuje)",
   "window.live.cancel": "Zrušiť",
@@ -380,7 +380,7 @@
   "window.live.status.catchup": "Získava sa súbor…",
   "window.live.status.reconnecting": "Spojenie sa stratilo, pripája sa znova…",
   "window.live.status.live": {
-    "one": "TeamWork, iba Vy",
+    "one": "TeamWork, len vy",
     "few": "TeamWork, {n} ľudia",
     "other": "TeamWork, {n} ľudí"
   },

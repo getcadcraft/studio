@@ -343,7 +343,7 @@
   "live.join.bad.address": "Aquesta adreça no està completa. Sembla 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio no reconeix això. Escriviu un codi o enganxeu un enllaç d'invitació.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Obriu un fitxer en qualsevol aplicació i trieu TeamWork a la seva barra, i després Comparteix. Les persones de la mateixa xarxa s'hi poden unir amb el codi que mostra Studio (o escanejant la imatge); per a qualsevol persona de fora, creeu un enllaç d'invitació. Aproveu cada persona, com a Edita o Només lectura. Tothom veu els canvis mentre es fan, i els vostres canvis mai no esperen els altres. Desfés només desfà la vostra feina. Només l'amfitrió desa el fitxer; quan acaba la sessió, la resta conserva una còpia sense desar. Les sessions a la vostra pròpia xarxa són gratuïtes; els enllaços d'invitació per internet necessiten una llicència comercial de l'aplicació, i els convidats no necessiten res. Per unir-vos, utilitzeu «Uneix-te a una sessió en directe» aquí.",
+  "help.live.body": "Obriu un fitxer en qualsevol aplicació i trieu TeamWork a la seva barra, i després Comparteix. Les persones de la mateixa xarxa s'hi uneixen amb el codi que mostra Studio (o escanejant la imatge); per a qui sigui en un altre lloc, creeu un enllaç d'invitació. Aproveu cada persona, com a Edició o només Visualització. Tothom veu els canvis mentre passen, i els vostres canvis mai no esperen els altres. Desfés només desfà la vostra pròpia feina. Només l'amfitrió desa el fitxer; quan acaba la sessió, la resta de persones conserva una còpia sense desar. Les sessions a la vostra pròpia xarxa són gratuïtes; els enllaços d'invitació per internet necessiten una llicència comercial de l'aplicació, i les persones convidades no necessiten res. Per unir-vos-hi, useu «Uneix-vos a una sessió en directe» aquí.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Permet que els complements utilitzin TeamWork",
   "window.live.addons.hint": "Els complements, com ara els jocs, es poden compartir amb les persones d'aquesta sessió. Si ho desactiveu, s'aturen per a tothom; editar el fitxer no hi afecta.",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Rebent el fitxer…",
   "window.live.status.reconnecting": "Connexió perduda, reconnectant…",
   "window.live.status.live": {
-    "one": "En directe, sense ningú més",
-    "other": "En directe, {n} persones"
+    "one": "TeamWork, només tu",
+    "other": "TeamWork, {n} persones"
   },
   "window.live.status.viewing": {
     "one": "Veient-ho en directe",
@@ -656,7 +656,7 @@
   "settings.ui": "Mida de la interfície",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (normal)",
-  "settings.ui.hint": "Aquesta finestra, més gran o més petita. Cada aplicació té la seva pròpia mida: Configuració › General › Mida de la interfície a l'aplicació.",
+  "settings.ui.hint": "Aquesta finestra, més gran o més petita. Cada aplicació té la seva pròpia mida: Configuració › Global › Mida de la interfície a l'aplicació.",
   "settings.legal": "Avís legal",
   "settings.legal.operator": "CadCraft™ és un servei de The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft i el logotip de CadCraft són marques de The Data Design Group, Inc. Els altres noms d'empreses i de productes que apareixen a Studio i a les seves aplicacions, com ara els noms dels formats de fitxer i dels programes que els generen, són marques o marques registrades dels seus respectius propietaris, i s'usen només per identificar aquests productes. CadCraft és independent i no està afiliada, patrocinada ni avalada per cap d'ells.",

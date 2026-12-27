@@ -343,11 +343,11 @@
   "live.join.bad.address": "Anwani hii si kamili. Inaonekana kama 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio haitambui hilo. Andika msimbo au ubandike kiungo cha mwaliko.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Fungua faili kwenye programu yoyote kisha uchague TeamWork kwenye upau wake, kisha Shiriki. Watu walio kwenye mtandao huo huo wanajiunga kwa msimbo unaoonyeshwa na Studio (au kwa kuchanganua picha); kwa wengine walio mbali, tengeneza kiungo cha mwaliko. Unamkubali kila mtu, kama Hariri au Kutazama tu. Kila mtu anaona mabadiliko yanapotokea, na mabadiliko yako mwenyewe hayasubiri wengine. Tendua inatengua kazi yako mwenyewe tu. Mwenyeji pekee ndiye anayehifadhi faili; kikao kikiisha, wengine wote wanabaki na nakala isiyohifadhiwa. Vikao kwenye mtandao wako mwenyewe ni bure; viungo vya mwaliko kupitia intaneti vinahitaji leseni ya kibiashara ya programu, na wageni hawahitaji chochote. Ili kujiunga, tumia Jiunga kwenye skrini hii.",
+  "help.live.body": "Fungua faili katika programu yoyote kisha chagua TeamWork kwenye upau wake, kisha Shiriki. Watu walio kwenye mtandao uleule wanajiunga kwa kutumia msimbo unaoonyeshwa na Studio (au kwa kuchanganua picha); kwa wengine walio mbali, tengeneza kiungo cha mwaliko. Unamidhinisha kila mtu, kama Hariri au Tazama pekee. Kila mtu anaona mabadiliko yanapotokea, na mabadiliko yako hayasubiri wengine kamwe. Tendua hutendua kazi yako mwenyewe pekee. Ni mwenyeji pekee anayehifadhi faili; kikao kikiisha, wengine wote wanabaki na nakala isiyohifadhiwa. Vikao kwenye mtandao wako mwenyewe ni bure; viungo vya mwaliko kupitia intaneti vinahitaji leseni ya kibiashara ya programu, na wageni hawahitaji chochote. Ili kujiunga, tumia Jiunga na kikao hapa.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Ruhusu programu-jalizi zitumie TeamWork",
   "window.live.addons.hint": "Programu-jalizi kama michezo zinaweza kushiriki miongoni mwa watu walio kwenye kipindi hiki. Ukizima hili, zitasimama kwa kila mtu; kuhariri faili hakuathiriwi.",
-  "window.live.button.title": "TeamWork: shiriki faili hii, au uone ni nani yupo hapa",
+  "window.live.button.title": "TeamWork: shiriki faili hii, au uone aliyepo hapa",
   "window.live.title": "TeamWork",
   "window.live.close": "Funga paneli (kikao kinaendelea)",
   "window.live.cancel": "Ghairi",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Inapakua faili…",
   "window.live.status.reconnecting": "Muunganisho umekatika, inaunganisha tena…",
   "window.live.status.live": {
-    "one": "Mtandaoni, wewe peke yako",
-    "other": "Mtandaoni, watu {n}"
+    "one": "TeamWork, wewe pekee",
+    "other": "TeamWork, watu {n}"
   },
   "window.live.status.viewing": {
     "one": "Unatazama moja kwa moja",
@@ -656,7 +656,7 @@
   "settings.ui": "Ukubwa wa kiolesura",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (kawaida)",
-  "settings.ui.hint": "Dirisha hili, kubwa au dogo zaidi. Kila programu ina ukubwa wake: Mipangilio › Jumla › Ukubwa wa kiolesura katika programu.",
+  "settings.ui.hint": "Dirisha hili, kubwa au dogo zaidi. Kila programu ina ukubwa wake: Mipangilio › Global › Ukubwa wa kiolesura katika programu.",
   "settings.legal": "Sheria",
   "settings.legal.operator": "CadCraft™ ni huduma ya The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft na nembo ya CadCraft ni alama za biashara za The Data Design Group, Inc. Majina mengine ya kampuni na bidhaa yanayoonekana katika Studio na programu zake, kama majina ya miundo ya faili na programu zinazozitengeneza, ni alama za biashara au alama zilizosajiliwa za wamiliki wake husika, na yanatumika kutambulisha bidhaa hizo pekee. CadCraft ni huru na haihusiani, haidhaminiwi wala haikubaliwi na yoyote kati yake.",

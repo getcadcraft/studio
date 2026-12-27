@@ -343,11 +343,11 @@
   "live.join.bad.address": "Ciwaankaas ma buuxo. Waa inuu u egyahay 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio ma aqoonsan taas. Qor kood ama dhig xiriiriyaha casuumaadda.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Fur fayl app kasta oo ku jira, dooro TeamWork badhanka uu leeyahay, ka dibna Wadaag. Dadka isla shabakadda ku jira waxay ku biiraan koodhka uu Studio muujiyo (ama iyagoo sawirka scan gareeya); qofka meel kale joogaa, samee xiriiriye casuumaad. Qof kasta waad ansixisaa, isagoo ah Tafatir ama Eeg kaliya. Dadka oo dhan isbedelada waxay arkaan markay dhacaan, isbedeladaadana ma sugaan kuwa kale. Dib u noqo wuxuu dib u noqdaa kaliya shaqadaada. Martiqaadu keliya ayaa kaydiya faylka; kalfadhigu markuu dhammaado, qofka kale walba wuxuu haysanayaa nuqul aan la kaydin. Kalfadhiga shabakaddaada gudaheeda waa bilaash; xiriiriyeyaasha casuumaadda internetka ku dhex maraya waxay u baahan yihiin shat ganacsi oo app-ka ah, marti waxba uma baahna. Si aad ugu biirto, isticmaal Ku biir kalfadhi toosan halkan.",
+  "help.live.body": "Fur fayl app kasta oo dooro TeamWork barkiisa, kadibna Wadaag. Dadka isku shabakadda ku jira waxay ku biiraan koodka uu Studio muujiyo (ama iyagoo sawirka baadhaya); qofka meel kale joogana samee xiriiriye martiqaad. Qof kasta waad ansixisaa, isagoo kaliya Wax ka beddel ama Eeg ah. Dadka oo dhammu waxay arkaan isbeddellada markay dhacaan, isbeddelladaadana kuma sugaan kuwa kale. Ka noqo waxa uu ka noqdaa shaqadaada keliya. Martida keliya ayaa kaydiya faylka; fadhiga markuu dhammaado, qof kasta oo kale wuxuu haysanaa nuqul aan la kaydin. Fadhiyada shabakadaada gaarka ah bilaash ayay yihiin; xiriiriyeyaasha martiqaadka ee internetka ku wareegta waxay u baahan yihiin shatiga ganacsiga ee appka, martida ma baahna wax. Si aad ugu biirto, halkan isticmaal Ku biir fadhi toos ah.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Oggolow kordhinta inay isticmaalaan TeamWork",
   "window.live.addons.hint": "Kordhinta sida ciyaaraha ayaa la wadaagi kara dadka kulanka ku jira. Haddii aad damiso tan, dhammaantood way joojin doonaan; tafatirida faylka ma saameynayso.",
-  "window.live.button.title": "TeamWork: faylkan wadaag, ama eeg cidda halkan jirta",
+  "window.live.button.title": "TeamWork: wadaag faylkan, ama eeg cidda halkan joogta",
   "window.live.title": "TeamWork",
   "window.live.close": "Xir qolka (kalfadhigu wuu sii socdaa)",
   "window.live.cancel": "Jooji",
@@ -373,7 +373,7 @@
   "window.live.status.catchup": "Faylka waa la soo qaadayaa…",
   "window.live.status.reconnecting": "Xiriirku waa go'ay, dib ayaa loo xiriirinayaa…",
   "window.live.status.live": {
-    "one": "TeamWork, adiga kaliya",
+    "one": "TeamWork, adiga keliya",
     "other": "TeamWork, {n} qof"
   },
   "window.live.status.viewing": {
@@ -656,7 +656,7 @@
   "settings.ui": "Cabbirka interface-ka",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (caadi)",
-  "settings.ui.hint": "Daaqaddan, wayn ama yar. App kastaa cabbirkiisa ayuu leeyahay: Dejinta › Guud › Cabbirka interface-ka app-ka gudihiisa.",
+  "settings.ui.hint": "Daaqadan, mid weyn ama mid yar. App kasta cabbirkiisa ayuu leeyahay: Dejinta › Guud › Cabbirka muuqaalka ee appka.",
   "settings.legal": "Sharciga",
   "settings.legal.operator": "CadCraft™ waa adeeg uu leeyahay The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft iyo logo-ga CadCraft waa calaamado ganacsi oo ay leedahay The Data Design Group, Inc. Magacyada kale ee shirkadaha iyo alaabta ku muuqda Studio iyo app-yadeeda, sida magacyada noocyada faylasha iyo barnaamijyada soo saaraya, waa calaamado ganacsi ama calaamado diiwaangeliyay oo leh milkiilayaashooda, waxaana loo isticmaalaa oo keliya si loo aqoonsado alaabtaas. CadCraft waa madax-bannaan tahay mana la xiriirto, mana la kafaalqaadin, mana lagu ansixin midkoodna.",

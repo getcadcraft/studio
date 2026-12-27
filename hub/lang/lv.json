@@ -350,11 +350,11 @@
   "live.join.bad.address": "Adrese nav pilnīga. Tai jāizskatās šādi: 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio to neatpazīst. Ierakstiet kodu vai ielīmējiet uzaicinājuma saiti.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Atveriet failu jebkurā lietotnē un tās joslā izvēlieties TeamWork, pēc tam Kopīgot. Cilvēki tajā pašā tīklā pievienojas ar kodu, ko rāda Studio (vai skenējot attēlu); citiem, kas atrodas citur, izveidojiet uzaicinājuma saiti. Katru personu apstipriniet jūs, piešķirot tikai Rediģēt vai Tikai skatīt. Visi redz izmaiņas to rādīšanās brīdī, un jūsu pašu izmaiņas nekad negaida citus. Atsaukt attiecas tikai uz jūsu pašu darbu. Failu saglabā tikai saimnieks; kad sesija beidzas, pārējie paliek ar nesaglabātu kopiju. Sesijas jūsu tīklā ir bez maksas; uzaicinājuma saitēm internetā lietotnei vajag komerclicenci, bet viesiem nekas nav vajadzīgs. Lai pievienotos, šeit izmantojiet Pievienoties tiešraides sesijai.",
+  "help.live.body": "Atveriet failu jebkurā lietotnē un tās joslā izvēlieties TeamWork, pēc tam Kopīgot. Cilvēki tajā pašā tīklā pievienojas ar kodu, ko rāda Studio (vai skenējot attēlu); ikvienam citur izveidojiet ielūguma saiti. Katru personu apstipriniet jūs, piešķirot tikai Rediģēt vai Skatīt. Visi redz izmaiņas to veikšanas brīdī, un jūsu pašu izmaiņām nekad nav jāgaida citi. Atsaukt attiecas tikai uz jūsu pašu darbu. Failu saglabā tikai saimnieks; kad sesija beidzas, pārējiem paliek nesaglabāta kopija. Sesijas jūsu tīklā ir bezmaksas; ielūguma saitēm internetā vajadzīga lietotnes komerclicence, viesiem nekas nav vajadzīgs. Lai pievienotos, šeit izmantojiet Pievienoties tiešraides sesijai.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Ļaut papildinājumiem izmantot TeamWork",
   "window.live.addons.hint": "Papildinājumi, piemēram, spēles, var tikt kopīgoti šīs sesijas dalībniekiem. Izslēdzot šo, tie tiek apturēti visiem; faila rediģēšana nav ietekmēta.",
-  "window.live.button.title": "TeamWork: kopīgot šo failu vai redzēt, kas ir šeit",
+  "window.live.button.title": "TeamWork: kopīgot šo failu vai skatīt, kas ir klāt",
   "window.live.title": "TeamWork",
   "window.live.close": "Aizvērt paneli (sesija turpinās)",
   "window.live.cancel": "Atcelt",
@@ -380,9 +380,9 @@
   "window.live.status.catchup": "Iegūst failu…",
   "window.live.status.reconnecting": "Savienojums pazaudēts, notiek atkārtota savienošanās…",
   "window.live.status.live": {
-    "one": "Tiešsaistē, tikai jūs",
-    "zero": "Tiešsaistē, {n} cilvēku",
-    "other": "Tiešsaistē, {n} cilvēki"
+    "zero": "TeamWork, {n} cilvēku",
+    "one": "TeamWork, {n} cilvēks",
+    "other": "TeamWork, {n} cilvēki"
   },
   "window.live.status.viewing": {
     "one": "Skatāties tiešsaistē",
@@ -671,7 +671,7 @@
   "settings.ui": "Saskarnes izmērs",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (parasts)",
-  "settings.ui.hint": "Šī loga izmērs: lielāks vai mazāks. Katrai lietotnei ir savs izmērs: Iestatījumi › Vispārīgi › Saskarnes izmērs lietotnē.",
+  "settings.ui.hint": "Šis logs, lielāks vai mazāks. Katrai lietotnei ir savs izmērs: lietotnē Iestatījumi › Global › Interface size.",
   "settings.legal": "Juridiskā informācija",
   "settings.legal.operator": "CadCraft™ ir The Data Design Group, Inc. pakalpojums.",
   "settings.legal.trademarks": "CadCraft un CadCraft logotips ir The Data Design Group, Inc. preču zīmes. Citi uzņēmumu un produktu nosaukumi, kas parādās Studio un tās lietotnēs, piemēram, failu formātu nosaukumi un programmas, kas tos veido, ir to attiecīgo īpašnieku preču zīmes vai reģistrētas preču zīmes, un tie tiek lietoti tikai, lai identificētu šos produktus. CadCraft ir neatkarīgs un nav saistīts ar nevienu no tiem, nav to sponsorēts un nav tiem atbalstīts.",

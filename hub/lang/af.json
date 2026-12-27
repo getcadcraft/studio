@@ -343,7 +343,7 @@
   "live.join.bad.address": "Hierdie adres is nie volledig nie. Dit lyk soos 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio herken nie dit nie. Tik 'n kode of plak 'n uitnodigingskakel.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Maak 'n lêer oop in enige app en kies TeamWork in die balk, en dan Deel. Mense op dieselfde netwerk sluit aan met die kode wat Studio wys (of deur die prent te skandeer); vir enigiemand elders, maak 'n uitnodigingskakel. Jy keur elke persoon goed, net as Wysig of Slegs kyk. Almal sien veranderings soos dit gebeur, en jou eie veranderings wag nooit op ander nie. Ontdoen ontdoen net jou eie werk. Net die gasheer stoor die lêer; wanneer die sessie eindig, hou almal anders 'n ongestoorde kopie. Sessies op jou eie netwerk is gratis; uitnodigingskakels oor die internet benodig 'n kommersiële lisensie vir die app, en gaste benodig niks nie. Om aan te sluit, gebruik Sluit aan by 'n lewendige sessie hier.",
+  "help.live.body": "Maak 'n lêer oop in enige program en kies TeamWork in die balk, en dan Deel. Mense op dieselfde netwerk sluit aan met die kode wat Studio wys (of deur die prent te skandeer); vir enigiemand elders, maak 'n uitnodigingskakel. Jy keur elke persoon goed, as Wysig of Net kyk. Almal sien veranderinge soos dit gebeur, en jou eie veranderinge wag nooit op ander nie. Ontdoen ontdoen net jou eie werk. Net die gasheer stoor die lêer; wanneer die sessie eindig, hou almal anders 'n ongestoorde kopie. Sessies op jou eie netwerk is gratis; uitnodigingskakels oor die internet benodig 'n kommersiële lisensie vir die program, en gaste het niks nodig nie. Om aan te sluit, gebruik Sluit aan by 'n lewendige sessie hier.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Laat byvoegings TeamWork gebruik",
   "window.live.addons.hint": "Byvoegings soos speletjies kan met die mense in hierdie sessie deel. As jy dit afskakel, hou dit op vir almal; die lêer self wysig word nie geraak nie.",
@@ -373,8 +373,8 @@
   "window.live.status.catchup": "Haal die lêer…",
   "window.live.status.reconnecting": "Verbinding verloor, koppel weer…",
   "window.live.status.live": {
-    "one": "Lewendig, net jy",
-    "other": "Lewendig, {n} mense"
+    "one": "TeamWork, net jy",
+    "other": "TeamWork, {n} mense"
   },
   "window.live.status.viewing": {
     "one": "Kyk lewendig",
@@ -656,7 +656,7 @@
   "settings.ui": "Koppelvlakgrootte",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (normaal)",
-  "settings.ui.hint": "Hierdie venster, groter of kleiner. Elke program het sy eie grootte: Instellings › Algemeen › Koppelvlakgrootte in die program.",
+  "settings.ui.hint": "Hierdie venster, groter of kleiner. Elke program het sy eie grootte: Settings › Global › Interface size in the app.",
   "settings.legal": "Regs",
   "settings.legal.operator": "CadCraft™ is 'n diens van The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft en die CadCraft-logo is handelsmerke van The Data Design Group, Inc. Ander maatskappy- en produknaam wat in Studio en sy programme voorkom, soos die name van lêerformate en die programme wat hulle maak, is handelsmerke of geregistreerde handelsmerke van hul onderskeie eienaars en word net gebruik om daardie produkte te identifiseer. CadCraft is onafhanklik en nie geaffilieer nie, en nie deur een van hulle geborg of goedgekeur nie.",

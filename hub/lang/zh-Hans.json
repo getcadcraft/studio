@@ -336,11 +336,11 @@
   "live.join.bad.address": "该地址不完整。应类似192.168.1.20:4545。",
   "live.join.bad.unknown": "Studio无法识别。请输入代码或粘贴邀请链接。",
   "help.live.title": "TeamWork",
-  "help.live.body": "在任意应用中打开文件，选择工具条中的“TeamWork”，再选“共享”。同一网络中的人用Studio显示的代码加入（或扫描图片）；其他地方的人则需要生成邀请链接。你要逐一批准每个人，可设为“编辑”或“仅查看”。所有人都会实时看到更改，你自己的更改从不需要等待他人。撤销只会撤销你自己的操作。只有主持人保存文件；会话结束后，其他人各自保留一份未保存的副本。在你自己网络内的会话是免费的；通过互联网的邀请链接需要该应用的商业许可证，访客则无需任何许可。要加入会话，请在此使用“加入实时会话”。",
+  "help.live.body": "在任意应用中打开文件，在其栏中选择 TeamWork，然后点击共享。同一网络上的人员可输入 Studio 显示的代码加入（或扫描图片加入）；其他地方的人员请创建邀请链接。每位加入者都需由你批准，并可设为编辑者或仅查看。所有人都会实时看到更改，你自己的更改无需等待他人。撤销只撤销你自己的操作。只有主持人可以保存文件；会话结束时，其他人会保留一份未保存的副本。同一网络内的会话免费；通过互联网的邀请链接需要该应用的商业许可证，访客无需任何许可。要加入会话，请在此处使用“加入实时协作会话”。",
   "window.live.button": "TeamWork",
   "window.live.addons": "允许插件使用 TeamWork",
   "window.live.addons.hint": "游戏等插件可在本会话的成员之间共享。关闭后将对所有人停止共享；不影响编辑文件。",
-  "window.live.button.title": "TeamWork：共享此文件，或查看谁在这里",
+  "window.live.button.title": "TeamWork：共享此文件，或查看当前在线的人员",
   "window.live.title": "TeamWork",
   "window.live.close": "关闭面板（会话继续）",
   "window.live.cancel": "取消",
@@ -366,7 +366,7 @@
   "window.live.status.catchup": "正在获取文件…",
   "window.live.status.reconnecting": "连接已断开，正在重新连接…",
   "window.live.status.live": {
-    "other": "实时协作中，{n}人"
+    "other": "TeamWork，{n}人"
   },
   "window.live.status.viewing": {
     "other": "正在实时查看，{n}人"
@@ -641,7 +641,7 @@
   "settings.ui": "界面大小",
   "settings.ui.pct": "{pct}%",
   "settings.ui.normal": "{pct}%（正常）",
-  "settings.ui.hint": "放大或缩小此窗口。每个应用有自己的大小：应用中的“设置›常规›界面大小”。",
+  "settings.ui.hint": "此窗口的大小，可放大或缩小。每个应用各自设置大小：应用内的 设置 › 全局 › 界面大小。",
   "settings.legal": "法律信息",
   "settings.legal.operator": "CadCraft™ 是The Data Design Group, Inc. 提供的服务。",
   "settings.legal.trademarks": "CadCraft和CadCraft徽标是The Data Design Group, Inc. 的商标。Studio及其应用中出现的其他公司和产品名称，例如文件格式的名称以及生成这些文件的程序的名称，是其各自所有者的商标或注册商标，仅用于识别这些产品。CadCraft是独立的，与其中任何一方均无关联，也未获得其赞助或认可。",

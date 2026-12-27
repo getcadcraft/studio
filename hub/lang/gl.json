@@ -343,11 +343,11 @@
   "live.join.bad.address": "Ese enderezo non está completo. Ten a forma 192.168.1.20:4545.",
   "live.join.bad.unknown": "Studio non recoñece iso. Escriba un código ou pegue unha ligazón de convite.",
   "help.live.title": "TeamWork",
-  "help.live.body": "Abra un ficheiro en calquera aplicación e escolla TeamWork na súa barra e despois Compartir. As persoas da mesma rede únense co código que mostra Studio (ou escaneando a imaxe); para quen estea noutro lugar, cree unha ligazón de convite. Aproba a cada persoa, só como Editar ou Só ver. Todos ven os cambios no momento en que se producen, e os seus cambios nunca agardan polos demais. Desfacer desfai só o seu propio traballo. Só o anfitrión garda o ficheiro; cando remata a sesión, os demais conservan unha copia sen gardar. As sesións na súa propia rede son gratuítas; as ligazóns de convite por internet necesitan unha licenza comercial para a aplicación, e os convidados non precisan nada. Para unirse, use Unirse a unha sesión Live aquí.",
+  "help.live.body": "Abra un ficheiro en calquera aplicación, escolla TeamWork na súa barra e despois Compartir. As persoas da mesma rede únense co código que mostra Studio (ou escaneando a imaxe); para quen estea noutro lugar, cree unha ligazón de convite. Aprobe a cada persoa, só como Editar ou Ver. Todos ven os cambios no momento en que se producen, e os seus cambios nunca agardan polos demais. Desfacer desfai só o seu propio traballo. Só o anfitrión garda o ficheiro; cando remata a sesión, os demais conservan unha copia sen gardar. As sesións na súa propia rede son gratuítas; as ligazóns de convite por internet precisan unha licenza comercial para a aplicación, e as persoas convidadas non necesitan nada. Para unirse, use Unirse a unha sesión en directo aquí.",
   "window.live.button": "TeamWork",
   "window.live.addons": "Permitir que os complementos usen TeamWork",
   "window.live.addons.hint": "Os complementos, como os xogos, poden compartir cos usuarios desta sesión. Desactivar isto deteos para todos; a edición do ficheiro non se ve afectada.",
-  "window.live.button.title": "TeamWork: comparta este ficheiro ou vexa quen está aquí",
+  "window.live.button.title": "TeamWork: compartir este ficheiro ou ver quen está aquí",
   "window.live.title": "TeamWork",
   "window.live.close": "Pechar o panel (a sesión segue)",
   "window.live.cancel": "Cancelar",
@@ -373,7 +373,7 @@
   "window.live.status.catchup": "Obtendo o ficheiro…",
   "window.live.status.reconnecting": "Conexión perdida, reconectando…",
   "window.live.status.live": {
-    "one": "TeamWork, só vostede",
+    "one": "TeamWork, só ti",
     "other": "TeamWork, {n} persoas"
   },
   "window.live.status.viewing": {
@@ -656,7 +656,7 @@
   "settings.ui": "Tamaño da interface",
   "settings.ui.pct": "{pct} %",
   "settings.ui.normal": "{pct} % (normal)",
-  "settings.ui.hint": "Esta xanela, máis grande ou máis pequena. Cada aplicación ten o seu propio tamaño: Configuración › Xeral › Tamaño da interface na aplicación.",
+  "settings.ui.hint": "Esta xanela, máis grande ou máis pequena. Cada aplicación ten o seu propio tamaño: Configuración › Global › Tamaño da interface na aplicación.",
   "settings.legal": "Aviso legal",
   "settings.legal.operator": "CadCraft™ é un servizo de The Data Design Group, Inc.",
   "settings.legal.trademarks": "CadCraft e o logotipo de CadCraft son marcas comerciais de The Data Design Group, Inc. Os demais nomes de empresas e produtos que aparecen en Studio e nas súas aplicacións, como os nomes dos formatos de ficheiro e dos programas que os crean, son marcas comerciais ou marcas rexistradas dos seus respectivos titulares e úsanse só para identificar eses produtos. CadCraft é independente e non está afiliada a ningún deles, nin patrocinada ou respaldada por eles.",
