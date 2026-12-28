@@ -40,7 +40,7 @@ foreach ($shell as $lib => $s) $libs[$lib] = $s['version'];
 $offline = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($ed, FilesystemIterator::SKIP_DOTS)) as $f) {
     $rel = substr($f->getPathname(), strlen($ed) + 1);
-    if (preg_match('#^(sw\.js|offline\.json|index\.html|release\.json|\.edition-notes\.json|\.htaccess|web\.config)$|\.(md|txt|map)$|(^|/)(LICENSE|NOTICE|SOURCE)[^/]*$#i', $rel)) continue;
+    if (preg_match('#^(sw\.js|offline\.json|index\.html|release\.json|\.edition-notes\.json|host\.sample\.json|\.htaccess|web\.config)$|\.(md|txt|map)$|(^|/)(?-i:LICENSE|NOTICE|SOURCE)[^/]*$#i', $rel)) continue;
     $offline[] = $rel;
 }
 sort($offline);
@@ -69,6 +69,8 @@ copy(edition_shell_src($pub, $build, 'core/components/app-settings.inc') ?? $fai
     copy(edition_shell_src($pub, $build, 'assets/css/app-splash.css') ?? $fail('the shared stylesheet app-splash.css is missing on the website'), "$stage/devshell/site/assets/css/app-splash.css");
 }
 @mkdir("$stage/devshell/site/assets/js", 0775, true);
+if (is_file("$ed/assets/js/app-theme-apply.js")) copy("$ed/assets/js/app-theme-apply.js", "$stage/devshell/site/assets/js/app-theme-apply.js");   // render.php writes it into <head>, as edition.php
+if (in_array($slug, ['modelcraft', 'partcraft'], true) && ($__hf = edition_shell_src($pub, $build, 'assets/js/host-file.js')) !== null) copy($__hf, "$stage/devshell/site/assets/js/host-file.js");   // MW.1685, as edition.php
 if (is_file("$ed/assets/js/app-launch.js")) copy("$ed/assets/js/app-launch.js", "$stage/devshell/site/assets/js/app-launch.js");   // FX.901: render.php lists it only when this build has the file
 foreach (['app-about', 'app-newhere'] as $__part) {   // FX.901: the About dialog and the tour card (as the site's devshell/edition.php)
     $__from = edition_shell_src($pub, $build, "core/components/$__part.inc");

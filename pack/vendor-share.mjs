@@ -22,6 +22,7 @@
  * the suite is the origin root, so `/assets/vendor/<lib>/<ver>/` is then the shared copy.
  */
 
+const dynBefore = /\bimport(?:\.meta\.resolve)?\(\s*$/;
 const isComment = (line) => /^\s*(\/\/|\*|\/\*)/.test(line);
 const re = {
   mention: () => /vendor\/([a-z0-9._-]+)\/(current|\d[^/'"`]*)\//g,
@@ -74,6 +75,10 @@ export function readFile(text) {
       const inTable = [...usedTables].some((t) => { const [s, e] = tabs.get(t); const p = at + m.index; return p >= s && p < e; });
       if (inTable || (d && info.r1.has(d[1]))) { info.uses.push({ lib, ver, kind: 'hop' }); handled.add(lib); }
       else if (d && line.slice(d.index + d[0].length).startsWith(m[0])) { info.uses.push({ lib, ver, kind: 'abs' }); handled.add(lib); }
+      // `import('/assets/vendor/…')` / `import.meta.resolve('/assets/vendor/…')`: rewritten below to the shared copy.
+      else if (dynBefore.test(line.slice(0, m.index))) { info.uses.push({ lib, ver, kind: 'dyn' }); handled.add(lib); }
+      // the fallback beside a module-relative address: `new URL('/assets/vendor/…' + f, globalThis.location.href)`. Left as written: Studio's root is the origin root.
+      else if (usesMeta && line.slice(0, m.index).endsWith('new URL(') && line.slice(m.index + m[0].length).includes('location.href')) handled.add(lib);
     }
     if (text.includes('existsSync')) for (const m of line.matchAll(/(['"])assets\/vendor\/([a-z0-9._-]+)\/(?:current|\d[^/'"`]*)\//g)) handled.add(m[2]);   // (n)
     for (const m of line.matchAll(re.rel())) if (usesMeta) { info.uses.push({ lib: m[3], ver: m[4], kind: 'rel' }); handled.add(m[3]); }
@@ -125,6 +130,12 @@ export function plan(files, ctx) {
         l = l.replace(re.r1(), (all, a, hops, plus, name, slice) => (i.r1.has(name) ? `${a}'${dirToAssets}/'${plus}${name}${slice}` : all))
           .replace(re.r2(), (all, a, hops, plus, name, comma) => (i.r2.has(name) ? `${a}'${dirToRoot}'${plus}${name}${comma}` : all));
       }
+      l = l.replace(re.abs(), (all, q, lib, ver, rest, at) => {
+        if (local.has(lib) || !dynBefore.test(l.slice(0, at)) || !i.uses.some((u) => u.kind === 'dyn' && u.lib === lib)) return all;
+        const v = pin(lib, ver);
+        refs.push({ lib, ver: v });
+        return `new URL('${dirToAssets}/vendor/${lib}/${v}/${rest}', import.meta.url).href`;
+      });
       const d = re.decl().exec(line);
       l = l.replace(re.rel(), (all, q, hops, lib, ver) => {
         if (local.has(lib) || !i.uses.some((u) => u.kind === 'rel' && u.lib === lib)) return all;
